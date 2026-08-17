@@ -1,0 +1,8 @@
+# PDF files & binary materials
+*.pdf
+*.PDF
+
+# OS & temp files
+.DS_Store
+Thumbs.db
+*.log

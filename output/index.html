@@ -1,0 +1,2994 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>挖礦學習王：國小低年級英文單字大冒險 ⛏️ 10大關卡終極魔王版</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        :root {
+            --primary: #FFB300;
+            --primary-dark: #FF8F00;
+            --primary-light: #FFE082;
+            --secondary: #4CAF50;
+            --accent: #FF5722;
+            --boss-red: #D32F2F;
+            --dark-realm: #1A0933;
+            --blue: #29B6F6;
+            --purple: #AB47BC;
+            --card-bg: rgba(255, 255, 255, 0.94);
+            --hud-bg: rgba(26, 32, 44, 0.85);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 10px;
+            --shadow-pop: 0 10px 0 rgba(0,0,0,0.25), 0 18px 30px rgba(0,0,0,0.2);
+            --font-main: 'Fredoka', 'Noto Sans TC', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0b1d28;
+            font-family: var(--font-main);
+            touch-action: none;
+        }
+
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        /* ========== HUD / UI OVERLAYS ========== */
+        .hud-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 16px;
+        }
+
+        .hud-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: auto;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .player-status-card {
+            background: var(--hud-bg);
+            backdrop-filter: blur(10px);
+            border: 3px solid #FFE082;
+            border-radius: var(--radius-md);
+            padding: 10px 18px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: white;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+        }
+
+        .avatar-box {
+            font-size: 32px;
+            background: #FFCA28;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+            box-shadow: 0 3px 0 #E65100;
+        }
+
+        .stats-details {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .stats-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stat-item.stage { color: #FF9800; text-shadow: 0 0 10px rgba(255,152,0,0.5); }
+        .stat-item.gold { color: #FFD54F; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        .stat-item.gem { color: #E040FB; }
+
+        .top-btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .hud-btn {
+            background: #FFF;
+            border: 3px solid #455A64;
+            border-radius: var(--radius-sm);
+            padding: 8px 14px;
+            font-size: 16px;
+            font-weight: 800;
+            color: #37474F;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 0 #37474F;
+            transition: transform 0.1s, box-shadow 0.1s;
+            pointer-events: auto;
+        }
+
+        .hud-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #37474F;
+        }
+
+        .hud-btn.shop-btn { background: #FFD54F; border-color: #E65100; box-shadow: 0 4px 0 #E65100; color: #BF360C; }
+        .hud-btn.book-btn { background: #81D4FA; border-color: #0277BD; box-shadow: 0 4px 0 #0277BD; color: #01579B; }
+        .hud-btn.set-btn { background: #E0E0E0; border-color: #616161; box-shadow: 0 4px 0 #616161; color: #424242; }
+
+        /* Level 15-Question Progress Bar (Center Top) */
+        .stage-progress-container {
+            position: absolute;
+            top: 75px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--hud-bg);
+            backdrop-filter: blur(8px);
+            padding: 8px 20px;
+            border-radius: 30px;
+            border: 3px solid #FFD54F;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+            pointer-events: auto;
+            min-width: 280px;
+        }
+
+        .stage-title-text {
+            color: #FFF;
+            font-size: 15px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stage-bar-outer {
+            width: 100%;
+            height: 14px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #546E7A;
+            position: relative;
+        }
+
+        .stage-bar-inner {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A, #FFEB3B);
+            border-radius: 8px;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stage-count-text {
+            color: #FFECB3;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        /* Quest Tracker */
+        .quest-tracker {
+            position: absolute;
+            top: 145px;
+            left: 16px;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            padding: 10px 16px;
+            border-radius: 12px;
+            color: #FFF;
+            border-left: 5px solid #FFCA28;
+            font-size: 14px;
+            pointer-events: auto;
+            max-width: 290px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .quest-title { font-weight: 800; color: #FFD54F; margin-bottom: 2px; }
+
+        /* Interaction Prompt on screen center */
+        .interact-prompt {
+            position: absolute;
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 235, 59, 0.95);
+            color: #212121;
+            padding: 12px 28px;
+            border-radius: 30px;
+            font-size: 20px;
+            font-weight: 900;
+            border: 4px solid #F57F17;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+            display: none;
+            align-items: center;
+            gap: 12px;
+            animation: pulse-bounce 1s infinite alternate ease-in-out;
+            pointer-events: auto;
+            cursor: pointer;
+            z-index: 15;
+        }
+
+        .interact-prompt.boss-prompt {
+            background: rgba(211, 47, 47, 0.95);
+            border-color: #B71C1C;
+            color: #FFF;
+            animation: boss-pulse 0.8s infinite alternate ease-in-out;
+        }
+
+        .interact-key {
+            background: #D84315;
+            color: white;
+            padding: 3px 12px;
+            border-radius: 8px;
+            font-size: 18px;
+            box-shadow: 0 3px 0 #BF360C;
+        }
+
+        @keyframes pulse-bounce {
+            0% { transform: translateX(-50%) translateY(0) scale(1); }
+            100% { transform: translateX(-50%) translateY(-8px) scale(1.04); }
+        }
+
+        @keyframes boss-pulse {
+            0% { transform: translateX(-50%) scale(1); box-shadow: 0 0 15px #FF1744; }
+            100% { transform: translateX(-50%) scale(1.08); box-shadow: 0 0 30px #D50000; }
+        }
+
+        /* Notification Toast */
+        .toast-msg {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-60px);
+            background: #2E7D32;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 18px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            border: 3px solid #81C784;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+            z-index: 999;
+            pointer-events: none;
+            text-align: center;
+        }
+        .toast-msg.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+        .toast-msg.boss-toast {
+            background: #B71C1C;
+            border-color: #FF5252;
+        }
+
+        /* Mobile Virtual Controls */
+        .touch-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .touch-controls.swap-hand {
+            flex-direction: row-reverse;
+        }
+
+        .joystick-zone {
+            width: 140px;
+            height: 140px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 3px solid rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            position: relative;
+            pointer-events: auto;
+            touch-action: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(3px);
+        }
+
+        .joystick-thumb {
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, #FFE082 0%, #FFB300 100%);
+            border: 3px solid #FFF;
+            border-radius: 50%;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            position: absolute;
+            pointer-events: none;
+            transition: transform 0.05s ease-out;
+        }
+
+        .action-zone {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            pointer-events: auto;
+        }
+
+        .action-btn-k {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #FF7043 0%, #E64A19 100%);
+            border: 4px solid #FFFFFF;
+            color: white;
+            font-size: 24px;
+            font-weight: 900;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 0 #BF360C, 0 12px 20px rgba(0,0,0,0.4);
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.08s;
+        }
+
+        .action-btn-k:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #BF360C;
+        }
+
+        .action-btn-k span.sub-text {
+            font-size: 13px;
+            font-weight: 700;
+            margin-top: -2px;
+            background: rgba(0,0,0,0.2);
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+
+        /* Modals & Dialog Windows */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 15, 25, 0.8);
+            backdrop-filter: blur(6px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-window {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            border: 6px solid #FFCA28;
+            box-shadow: var(--shadow-pop);
+            width: 100%;
+            max-width: 580px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modal-pop 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-window.boss-theme {
+            border-color: #D32F2F;
+            background: #FFF5F5;
+        }
+
+        .modal-window.boss-theme .modal-header {
+            background: linear-gradient(135deg, #B71C1C, #D32F2F);
+        }
+
+        @keyframes modal-pop {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #FFB300, #FF8F00);
+            padding: 18px 24px;
+            color: white;
+            font-size: 24px;
+            font-weight: 900;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top-left-radius: 18px;
+            border-top-right-radius: 18px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .modal-close-btn {
+            background: #E53935;
+            color: white;
+            border: 2px solid white;
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 0 #B71C1C;
+        }
+
+        .modal-body {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* ========== QUIZ POPUP (Core Learning) ========== */
+        .quiz-container {
+            text-align: center;
+        }
+
+        .quiz-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #E1F5FE;
+            color: #0288D1;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 15px;
+            margin-bottom: 12px;
+            border: 2px solid #81D4FA;
+        }
+
+        .quiz-badge.boss-badge {
+            background: #FFEBEE;
+            color: #C62828;
+            border-color: #EF9A9A;
+        }
+
+        .quiz-prompt-box {
+            background: #FFF9C4;
+            border: 4px dashed #FBC02D;
+            border-radius: var(--radius-md);
+            padding: 20px 16px;
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        .quiz-prompt-box.boss-box {
+            background: #FFCDD2;
+            border-color: #E53935;
+        }
+
+        .quiz-icon {
+            font-size: 54px;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
+        }
+
+        .quiz-word {
+            font-size: 46px;
+            font-weight: 900;
+            color: #2E7D32;
+            letter-spacing: 2px;
+            margin: 6px 0;
+            text-transform: uppercase;
+        }
+
+        .quiz-word.boss-word {
+            color: #B71C1C;
+            text-shadow: 0 0 10px rgba(229, 57, 53, 0.3);
+        }
+
+        .quiz-phonics {
+            font-size: 17px;
+            color: #546E7A;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .voice-play-btn {
+            background: #4FC3F7;
+            color: #01579B;
+            border: 2px solid #0288D1;
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            box-shadow: 0 3px 0 #0288D1;
+            transition: transform 0.1s;
+        }
+
+        .voice-play-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #0288D1;
+        }
+
+        .quiz-question-text {
+            font-size: 20px;
+            font-weight: 800;
+            color: #37474F;
+            margin-bottom: 16px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .option-card {
+            background: #FFFFFF;
+            border: 3px solid #CFD8DC;
+            border-radius: var(--radius-md);
+            padding: 16px 12px;
+            font-size: 20px;
+            font-weight: 800;
+            color: #37474F;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #B0BEC5;
+            transition: all 0.1s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 80px;
+        }
+
+        .option-card:hover {
+            border-color: #4FC3F7;
+            background: #F0F9FF;
+        }
+
+        .option-card:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #B0BEC5;
+        }
+
+        .option-card.correct {
+            background: #E8F5E9 !important;
+            border-color: #4CAF50 !important;
+            color: #2E7D32 !important;
+            box-shadow: 0 5px 0 #2E7D32 !important;
+            animation: bounce 0.4s;
+        }
+
+        .option-card.wrong {
+            background: #FFEBEE !important;
+            border-color: #EF5350 !important;
+            color: #C62828 !important;
+            box-shadow: 0 5px 0 #C62828 !important;
+            animation: shake 0.3s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.05); }
+        }
+
+        .reward-preview {
+            margin-top: 14px;
+            font-size: 15px;
+            color: #616161;
+            font-weight: 700;
+        }
+
+        /* ========== LEVEL CLEAR / VICTORY MODAL ========== */
+        .stage-clear-modal {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stage-clear-icon {
+            font-size: 72px;
+            animation: bounce 1s infinite alternate;
+        }
+
+        .stage-clear-title {
+            font-size: 28px;
+            font-weight: 900;
+            color: #2E7D32;
+        }
+
+        .stage-clear-desc {
+            font-size: 16px;
+            color: #546E7A;
+            line-height: 1.6;
+            max-width: 440px;
+        }
+
+        .stage-next-btn {
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            color: white;
+            border: 3px solid #1B5E20;
+            border-radius: var(--radius-md);
+            padding: 14px 36px;
+            font-size: 20px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #1B5E20, 0 10px 20px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+        }
+
+        .stage-next-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #1B5E20;
+        }
+
+        /* ========== SHOP MODAL ========== */
+        .shop-items-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .shop-item-card {
+            background: #FFFFFF;
+            border: 3px solid #FFE082;
+            border-radius: var(--radius-md);
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            gap: 12px;
+        }
+
+        .shop-item-icon {
+            font-size: 40px;
+            background: #FFF9C4;
+            width: 60px;
+            height: 60px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #FBC02D;
+            flex-shrink: 0;
+        }
+
+        .shop-item-info {
+            flex-grow: 1;
+        }
+
+        .shop-item-name {
+            font-size: 18px;
+            font-weight: 800;
+            color: #37474F;
+        }
+
+        .shop-item-desc {
+            font-size: 13px;
+            color: #78909C;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .shop-buy-btn {
+            background: #4CAF50;
+            color: white;
+            border: 2px solid #2E7D32;
+            border-radius: var(--radius-sm);
+            padding: 10px 16px;
+            font-weight: 800;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #2E7D32;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+            transition: transform 0.1s;
+        }
+
+        .shop-buy-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #2E7D32;
+        }
+
+        .shop-buy-btn.equipped {
+            background: #9E9E9E;
+            border-color: #616161;
+            box-shadow: 0 3px 0 #616161;
+            cursor: default;
+        }
+
+        /* ========== WORD BOOK / DEX ========== */
+        .book-filter-bar {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+        }
+
+        .filter-chip {
+            background: #ECEFF1;
+            border: 2px solid #B0BEC5;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #455A64;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .filter-chip.active {
+            background: #29B6F6;
+            border-color: #0288D1;
+            color: white;
+        }
+
+        .word-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 4px;
+        }
+
+        .word-card {
+            background: white;
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            padding: 10px 8px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+            transition: transform 0.15s, border-color 0.15s;
+        }
+
+        .word-card:hover {
+            transform: translateY(-3px);
+            border-color: #FFB300;
+        }
+
+        .word-card.locked {
+            opacity: 0.45;
+            filter: grayscale(1);
+        }
+
+        .word-card-icon { font-size: 28px; }
+        .word-card-eng { font-size: 15px; font-weight: 900; color: #2E7D32; margin-top: 4px; }
+        .word-card-zh { font-size: 12px; color: #757575; font-weight: 700; }
+
+        /* ========== SETTINGS MODAL ========== */
+        .settings-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 2px solid #E0E0E0;
+        }
+
+        .settings-label {
+            font-weight: 800;
+            color: #37474F;
+            font-size: 16px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 54px;
+            height: 28px;
+        }
+
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc;
+            transition: .3s;
+            border-radius: 28px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: #4CAF50; }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        /* Floating Score Text Effect in 3D */
+        .floating-text {
+            position: absolute;
+            font-size: 24px;
+            font-weight: 900;
+            color: #FFD54F;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+            pointer-events: none;
+            animation: float-up 1.2s forwards ease-out;
+            z-index: 30;
+        }
+
+        @keyframes float-up {
+            0% { transform: translateY(0) scale(0.8); opacity: 1; }
+            100% { transform: translateY(-70px) scale(1.25); opacity: 0; }
+        }
+
+        /* Help / Intro Guide Screen */
+        .guide-box {
+            background: #E8F5E9;
+            border-radius: 12px;
+            padding: 14px;
+            border: 2px solid #A5D6A7;
+            font-size: 15px;
+            line-height: 1.6;
+            color: #1B5E20;
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 650px) {
+            .hud-top {
+                gap: 8px;
+            }
+            .player-status-card {
+                padding: 6px 10px;
+                gap: 8px;
+            }
+            .avatar-box {
+                width: 36px;
+                height: 36px;
+                font-size: 22px;
+            }
+            .stats-row {
+                font-size: 13px;
+                gap: 8px;
+            }
+            .hud-btn {
+                padding: 6px 10px;
+                font-size: 13px;
+            }
+            .stage-progress-container {
+                top: 68px;
+                min-width: 220px;
+                padding: 6px 14px;
+            }
+            .quest-tracker {
+                top: 130px;
+                font-size: 12px;
+                max-width: 220px;
+            }
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            .quiz-word {
+                font-size: 30px;
+            }
+            .quiz-icon {
+                font-size: 42px;
+            }
+            .interact-prompt {
+                font-size: 16px;
+                padding: 8px 18px;
+                bottom: 135px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 3D WebGL Canvas Container -->
+    <div id="canvas-container"></div>
+
+    <!-- UI Overlay / HUD -->
+    <div class="hud-overlay">
+        <!-- Top Status Bar & Action Buttons -->
+        <div class="hud-top">
+            <div class="player-status-card">
+                <div class="avatar-box" id="hud-avatar">🤠</div>
+                <div class="stats-details">
+                    <div class="stats-row">
+                        <div class="stat-item stage">🚩 <span id="hud-stage-name">第 1 關：新手啟航島</span></div>
+                        <div class="stat-item gold">💰 <span id="hud-gold">100</span></div>
+                        <div class="stat-item gem">💎 <span id="hud-gems">0</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="top-btn-group">
+                <button class="hud-btn shop-btn" id="btn-open-shop" title="鐵匠鋪裝備升級">🛒 鐵匠鋪</button>
+                <button class="hud-btn book-btn" id="btn-open-book" title="已收集單字圖鑑">📖 單字本 (<span id="hud-vocab-count">0</span>)</button>
+                <button class="hud-btn set-btn" id="btn-open-settings" title="遊戲設定">⚙️ 設定</button>
+            </div>
+        </div>
+
+        <!-- Stage 15-Question Progress Tracker (Center Top) -->
+        <div class="stage-progress-container">
+            <div class="stage-title-text">
+                <span id="stage-badge-text">⭐ 第 1 / 10 關 挑戰進度</span>
+                <span class="stage-count-text" id="stage-fraction-text">(0 / 15 題)</span>
+            </div>
+            <div class="stage-bar-outer">
+                <div class="stage-bar-inner" id="stage-progress-bar"></div>
+            </div>
+        </div>
+
+        <!-- Quest Tracker -->
+        <div class="quest-tracker">
+            <div class="quest-title" id="quest-stage-title">🎯 本關通關目標</div>
+            <div id="quest-desc">在地圖探索採礦、捕魚與討伐<b>暗黑史萊姆魔王</b>，累計答對 15 題即可晉級下一關！</div>
+        </div>
+
+        <!-- Interaction Prompt (Center-Bottom) -->
+        <div class="interact-prompt" id="interact-prompt">
+            <span class="interact-key">K</span>
+            <span id="interact-prompt-text">開始採集礦石！</span>
+        </div>
+
+        <!-- Touch Controls (For Mobile & Tablet) -->
+        <div class="touch-controls" id="touch-controls-container">
+            <!-- Left: Virtual Joystick -->
+            <div class="joystick-zone" id="joystick-zone">
+                <div class="joystick-thumb" id="joystick-thumb"></div>
+            </div>
+
+            <!-- Right: Action Button K -->
+            <div class="action-zone">
+                <button class="action-btn-k" id="touch-action-k">
+                    <span>⛏️ K</span>
+                    <span class="sub-text">互動/挑戰</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Message -->
+    <div class="toast-msg" id="toast-msg">🎉 答對題目！獲得獎勵！</div>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- 1. ENGLISH QUIZ MODAL (國小低年級單字互動答題) -->
+    <div class="modal-backdrop" id="quiz-modal">
+        <div class="modal-window" id="quiz-modal-window">
+            <div class="modal-header">
+                <span id="quiz-modal-title">⛏️ 採礦大挑戰：英文單字試煉</span>
+                <button class="modal-close-btn" id="quiz-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="quiz-container">
+                    <div class="quiz-badge" id="quiz-category-badge">🏷️ 第 1 關 • 基礎單字</div>
+                    
+                    <div class="quiz-prompt-box" id="quiz-prompt-box">
+                        <div class="quiz-word" id="quiz-display-word">DOG</div>
+                        <div class="quiz-phonics" id="quiz-display-phonics">發音提示: [ d-ɔ-g ]</div>
+                        <button class="voice-play-btn" id="quiz-voice-btn">
+                            🔊 聽單字發音 (Speak)
+                        </button>
+                    </div>
+
+                    <div class="quiz-question-text" id="quiz-question-text">
+                        請選出正確的中文意思：
+                    </div>
+
+                    <div class="options-grid" id="quiz-options-grid">
+                        <!-- Options injected by JS -->
+                    </div>
+
+                    <div class="reward-preview" id="quiz-reward-preview">
+                        🎁 答對獎勵：金幣 +40、本關進度 +1 題！
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. LEVEL CLEAR / ADVANCEMENT MODAL -->
+    <div class="modal-backdrop" id="stage-clear-modal">
+        <div class="modal-window">
+            <div class="modal-header">
+                <span>🎉 恭喜通關！關卡大突破！</span>
+            </div>
+            <div class="modal-body">
+                <div class="stage-clear-modal">
+                    <div class="stage-clear-icon" id="clear-modal-icon">🏆</div>
+                    <div class="stage-clear-title" id="clear-modal-title">成功征服 第 1 關！</div>
+                    <div class="stage-clear-desc" id="clear-modal-desc">
+                        太強了！你已經精準答對了 15 道單字挑戰！<br>
+                        獲得大通關金幣獎勵 <b>💰 +300</b>、<b>💎 +3 稀有寶石</b>！<br>
+                        即將為你開啟地圖更寬廣、單字更進階的下一關世界！
+                    </div>
+                    <button class="stage-next-btn" id="btn-next-stage">🚀 前往下一關挑戰！</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. ULTIMATE VICTORY MODAL (10 關全破終極結算) -->
+    <div class="modal-backdrop" id="ultimate-victory-modal">
+        <div class="modal-window">
+            <div class="modal-header" style="background: linear-gradient(135deg, #FFD700, #FF6F00);">
+                <span>👑 終極傳奇：全島英語挖礦王！</span>
+            </div>
+            <div class="modal-body">
+                <div class="stage-clear-modal">
+                    <div class="stage-clear-icon">👑✨💎</div>
+                    <div class="stage-clear-title" style="color: #E65100;">恭喜完成 10 大關卡終極挑戰！</div>
+                    <div class="stage-clear-desc" style="font-size: 17px;">
+                        🌟 你成功擊敗了各關卡的大魔王史萊姆，並精通了超過 150+ 國小英文核心單字！<br>
+                        你已榮獲<b>【2026 終極英語挖礦王者】</b>最高榮譽徽章！
+                    </div>
+                    <div class="guide-box" style="width: 100%; text-align: left;">
+                        📊 <b>冒險總結算：</b><br>
+                        • 總答對題數：<b>150 / 150 題</b><br>
+                        • 累積金幣：<b id="final-gold-text">0</b> 💰<br>
+                        • 累積寶石：<b id="final-gems-text">0</b> 💎<br>
+                        • 英文單字精通率：<b>100% 滿分！</b>
+                    </div>
+                    <button class="stage-next-btn" id="btn-restart-game" style="background: linear-gradient(135deg, #FF9800, #E65100); border-color: #BF360C;">
+                        🔄 再次暢玩 / 自由探索模式
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. BLACKSMITH & SHOP MODAL -->
+    <div class="modal-backdrop" id="shop-modal">
+        <div class="modal-window">
+            <div class="modal-header">
+                <span>🛒 鐵匠巴迪的裝備工坊</span>
+                <button class="modal-close-btn" id="shop-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="guide-box">
+                    💡 提示：升級你的十字鎬、釣竿與勇者之劍，可以挖得更快、釣到傳奇大魚，並在對戰魔王史萊姆時獲得海量金幣加成！
+                </div>
+                <div class="shop-items-grid" id="shop-items-list">
+                    <!-- Shop Items injected by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. VOCABULARY BOOK / DEX -->
+    <div class="modal-backdrop" id="book-modal">
+        <div class="modal-window">
+            <div class="modal-header">
+                <span>📖 冒險家英文單字圖鑑 (按關卡難度)</span>
+                <button class="modal-close-btn" id="book-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="book-filter-bar" id="book-category-filters">
+                    <button class="filter-chip active" data-stage="all">全部單字</button>
+                    <button class="filter-chip" data-stage="1">第 1 關 (入門)</button>
+                    <button class="filter-chip" data-stage="2">第 2 關 (基礎)</button>
+                    <button class="filter-chip" data-stage="3">第 3 關 (動物)</button>
+                    <button class="filter-chip" data-stage="4">第 4 關 (文具)</button>
+                    <button class="filter-chip" data-stage="5">第 5 關 (動作)</button>
+                    <button class="filter-chip" data-stage="6">第 6 關 (身體)</button>
+                    <button class="filter-chip" data-stage="7">第 7 關 (日常)</button>
+                    <button class="filter-chip" data-stage="8">第 8 關 (四季)</button>
+                    <button class="filter-chip" data-stage="9">第 9 關 (進階)</button>
+                    <button class="filter-chip" data-stage="10">第 10 關 (魔王)</button>
+                </div>
+
+                <div class="word-grid" id="book-words-grid">
+                    <!-- Word cards injected by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. SETTINGS MODAL -->
+    <div class="modal-backdrop" id="settings-modal">
+        <div class="modal-window">
+            <div class="modal-header">
+                <span>⚙️ 冒險設定與操作指引</span>
+                <button class="modal-close-btn" id="settings-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-row">
+                    <span class="settings-label">📱 顯示虛擬搖桿與 K 鈕 (手機/平板)</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="setting-touch-ctrl" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="settings-row">
+                    <span class="settings-label">🔄 虛擬按鍵左右手切換 (搖桿在右/K鈕在左)</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="setting-swap-hand">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="settings-row">
+                    <span class="settings-label">🔊 自動英文語音朗讀 (TTS)</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="setting-auto-voice" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="settings-row">
+                    <span class="settings-label">🎵 8-Bit 復古冒險音效</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="setting-sfx" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="guide-box">
+                    <b>🕹️ 遊戲規則與操作：</b><br>
+                    • <b>關卡系統</b>：共 <b>10 個 Level</b>，每個關卡需探索答對 <b>15 題</b> 即可解鎖下一關並擴大地圖！<br>
+                    • <b>大魔王史萊姆</b>：每關都有暗黑魔王史萊姆鎮守！挑戰答對可獲得巨額金幣與經驗！<br>
+                    • <b>PC 操作</b>：<b>W / A / S / D</b> 移動，<b>K 鍵</b> 互動（採礦、釣魚、打魔王）。<br>
+                    • <b>手機操作</b>：左下角虛擬搖桿移動，右下角 <b>K 鈕</b> 互動。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT GAME ENGINE ================= -->
+    <script>
+    /* =========================================================================
+       1. 10-LEVEL STAGES CONFIG & 150+ ELEMENTARY VOCABULARY DATABASE
+       ========================================================================= */
+    const STAGES_CONFIG = [
+        {
+            stage: 1,
+            name: "新手啟航島 🏖️",
+            islandRadius: 32,
+            skyColor: 0x87CEEB,
+            fogColor: 0x87CEEB,
+            groundColor: 0x55B358,
+            bossName: "👿 綠炎小史萊姆魔王",
+            bossColor: 0x388E3C,
+            bossScale: 1.6,
+            desc: "入門級：日常基礎 3~4 字母生活單字"
+        },
+        {
+            stage: 2,
+            name: "晨曦微風谷 🌿",
+            islandRadius: 36,
+            skyColor: 0x81D4FA,
+            fogColor: 0x81D4FA,
+            groundColor: 0x4CAF50,
+            bossName: "👿 蔚藍毒液史萊姆",
+            bossColor: 0x1976D2,
+            bossScale: 1.8,
+            desc: "基礎級：數字、美食與自然生態"
+        },
+        {
+            stage: 3,
+            name: "精靈動物森 🌲",
+            islandRadius: 40,
+            skyColor: 0xA5D6A7,
+            fogColor: 0xA5D6A7,
+            groundColor: 0x2E7D32,
+            bossName: "👿 荊棘暴怒史萊姆",
+            bossColor: 0x1B5E20,
+            bossScale: 2.0,
+            desc: "動物與家庭篇：常見動物與家庭人物"
+        },
+        {
+            stage: 4,
+            name: "七彩水晶岸 💎",
+            islandRadius: 44,
+            skyColor: 0xB39DDB,
+            fogColor: 0xB39DDB,
+            groundColor: 0x00897B,
+            bossName: "👿 紫晶幻影史萊姆",
+            bossColor: 0x7B1FA2,
+            bossScale: 2.2,
+            desc: "校園文具與顏色篇：日常學習用品"
+        },
+        {
+            stage: 5,
+            name: "活力動作高原 🏃",
+            islandRadius: 48,
+            skyColor: 0xFFCC80,
+            fogColor: 0xFFCC80,
+            groundColor: 0x689F38,
+            bossName: "👿 迅捷疾風史萊姆",
+            bossColor: 0xE65100,
+            bossScale: 2.4,
+            desc: "動作與動態篇：活潑常見動作動詞"
+        },
+        {
+            stage: 6,
+            name: "翡翠山谷秘境 🏞️",
+            islandRadius: 52,
+            skyColor: 0x80CBC4,
+            fogColor: 0x80CBC4,
+            groundColor: 0x00695C,
+            bossName: "👿 巨石重甲史萊姆",
+            bossColor: 0x37474F,
+            bossScale: 2.6,
+            desc: "身體與自然景觀篇：五官器官與天氣"
+        },
+        {
+            stage: 7,
+            name: "黃昏冒險鎮 🏘️",
+            islandRadius: 56,
+            skyColor: 0xFFAB91,
+            fogColor: 0xFFAB91,
+            groundColor: 0x8D6E63,
+            bossName: "👿 赤焰爆裂史萊姆",
+            bossColor: 0xC62828,
+            bossScale: 2.8,
+            desc: "職業與心情篇：人物職業與情緒感受"
+        },
+        {
+            stage: 8,
+            name: "冰火極光境 ❄️",
+            islandRadius: 60,
+            skyColor: 0x90CAF9,
+            fogColor: 0x90CAF9,
+            groundColor: 0x00838F,
+            bossName: "👿 霜凍極寒史萊姆",
+            bossColor: 0x01579B,
+            bossScale: 3.0,
+            desc: "四季與交通篇：氣候季節與載具"
+        },
+        {
+            stage: 9,
+            name: "巨龍深淵林 🐉",
+            islandRadius: 64,
+            skyColor: 0xCE93D8,
+            fogColor: 0xCE93D8,
+            groundColor: 0x4A148C,
+            bossName: "👿 深淵毀滅史萊姆",
+            bossColor: 0x311B92,
+            bossScale: 3.2,
+            desc: "進階拓展篇：多音節與進階國小必考單字"
+        },
+        {
+            stage: 10,
+            name: "終極熔岩魔王城 🌋",
+            islandRadius: 70,
+            skyColor: 0x3E2723,
+            fogColor: 0x3E2723,
+            groundColor: 0x212121,
+            bossName: "👑 混沌滅世·終極史萊姆魔神",
+            bossColor: 0xD50000,
+            bossScale: 3.6,
+            desc: "魔王終極挑戰：英雄勇者頂級英語單字！"
+        }
+    ];
+
+    const STAGE_VOCABULARY = {
+        1: [
+            { id: "s1_1", word: "cat", zh: "貓咪", icon: "🐱", phonics: "[kæt]", example: "A cute cat." },
+            { id: "s1_2", word: "dog", zh: "小狗", icon: "🐶", phonics: "[dɔg]", example: "I love my dog." },
+            { id: "s1_3", word: "pig", zh: "小豬", icon: "🐷", phonics: "[pɪg]", example: "A pink pig." },
+            { id: "s1_4", word: "sun", zh: "太陽", icon: "☀️", phonics: "[sʌn]", example: "Bright sun." },
+            { id: "s1_5", word: "red", zh: "紅色", icon: "🔴", phonics: "[rɛd]", example: "Red apple." },
+            { id: "s1_6", word: "box", zh: "盒子/箱子", icon: "📦", phonics: "[bɑks]", example: "A magic box." },
+            { id: "s1_7", word: "pen", zh: "原子筆", icon: "🖊️", phonics: "[pɛn]", example: "Write with a pen." },
+            { id: "s1_8", word: "hat", zh: "帽子", icon: "👒", phonics: "[hæt]", example: "Wear a yellow hat." },
+            { id: "s1_9", word: "egg", zh: "雞蛋", icon: "🥚", phonics: "[ɛg]", example: "Eat an egg." },
+            { id: "s1_10", word: "cup", zh: "杯子", icon: "🥛", phonics: "[kʌp]", example: "A cup of milk." },
+            { id: "s1_11", word: "bag", zh: "書包/袋子", icon: "🎒", phonics: "[bæg]", example: "A big bag." },
+            { id: "s1_12", word: "bus", zh: "公車", icon: "🚌", phonics: "[bʌs]", example: "Take the bus." },
+            { id: "s1_13", word: "fox", zh: "狐狸", icon: "🦊", phonics: "[fɑks]", example: "A clever fox." },
+            { id: "s1_14", word: "bed", zh: "床", icon: "🛏️", phonics: "[bɛd]", example: "Sleep on the bed." },
+            { id: "s1_15", word: "bat", zh: "蝙蝠/球棒", icon: "🦇", phonics: "[bæt]", example: "A flying bat." }
+        ],
+        2: [
+            { id: "s2_1", word: "fish", zh: "魚", icon: "🐟", phonics: "[fɪʃ]", example: "Fish can swim." },
+            { id: "s2_2", word: "milk", zh: "牛奶", icon: "🥛", phonics: "[mɪlk]", example: "Drink cold milk." },
+            { id: "s2_3", word: "tree", zh: "大樹", icon: "🌳", phonics: "[tri]", example: "A green tree." },
+            { id: "s2_4", word: "book", zh: "書本", icon: "📖", phonics: "[bʊk]", example: "Read a story book." },
+            { id: "s2_5", word: "blue", zh: "藍色", icon: "🔵", phonics: "[blu]", example: "Blue ocean." },
+            { id: "s2_6", word: "frog", zh: "青蛙", icon: "🐸", phonics: "[frɑg]", example: "A jumping frog." },
+            { id: "s2_7", word: "duck", zh: "鴨子", icon: "🦆", phonics: "[dʌk]", example: "Yellow duck." },
+            { id: "s2_8", word: "cake", zh: "蛋糕", icon: "🎂", phonics: "[kek]", example: "Sweet cake." },
+            { id: "s2_9", word: "one", zh: "一 (1)", icon: "1️⃣", phonics: "[wʌn]", example: "Number one." },
+            { id: "s2_10", word: "two", zh: "二 (2)", icon: "2️⃣", phonics: "[tu]", example: "Two coins." },
+            { id: "s2_11", word: "three", zh: "三 (3)", icon: "3️⃣", phonics: "[θri]", example: "Three stars." },
+            { id: "s2_12", word: "desk", zh: "書桌", icon: "🪑", phonics: "[dɛsk]", example: "Clean the desk." },
+            { id: "s2_13", word: "bird", zh: "小鳥", icon: "🐦", phonics: "[bɝd]", example: "A singing bird." },
+            { id: "s2_14", word: "hand", zh: "手", icon: "✋", phonics: "[hænd]", example: "Clap your hand." },
+            { id: "s2_15", word: "star", zh: "星星", icon: "⭐", phonics: "[stɑr]", example: "Shining star." }
+        ],
+        3: [
+            { id: "s3_1", word: "apple", zh: "蘋果", icon: "🍎", phonics: "[ˈæpl]", example: "A red apple." },
+            { id: "s3_2", word: "bear", zh: "大熊", icon: "🐻", phonics: "[bɛr]", example: "A big bear." },
+            { id: "s3_3", word: "lion", zh: "獅子", icon: "🦁", phonics: "[ˈlaɪən]", example: "The brave lion." },
+            { id: "s3_4", word: "green", zh: "綠色", icon: "🟢", phonics: "[grin]", example: "Green grass." },
+            { id: "s3_5", word: "four", zh: "四 (4)", icon: "4️⃣", phonics: "[fɔr]", example: "Four legs." },
+            { id: "s3_6", word: "five", zh: "五 (5)", icon: "5️⃣", phonics: "[faɪv]", example: "Five fingers." },
+            { id: "s3_7", word: "door", zh: "門", icon: "🚪", phonics: "[dɔr]", example: "Open the door." },
+            { id: "s3_8", word: "girl", zh: "女孩", icon: "👧", phonics: "[gɝl]", example: "A happy girl." },
+            { id: "s3_9", word: "boy", zh: "男孩", icon: "👦", phonics: "[bɔɪ]", example: "A smart boy." },
+            { id: "s3_10", word: "baby", zh: "嬰兒/寶貝", icon: "👶", phonics: "[ˈbebi]", example: "A cute baby." },
+            { id: "s3_11", word: "nose", zh: "鼻子", icon: "👃", phonics: "[noz]", example: "Touch your nose." },
+            { id: "s3_12", word: "eye", zh: "眼睛", icon: "👁️", phonics: "[aɪ]", example: "Bright eyes." },
+            { id: "s3_13", word: "foot", zh: "腳", icon: "🦶", phonics: "[fʊt]", example: "My left foot." },
+            { id: "s3_14", word: "ball", zh: "球", icon: "⚽", phonics: "[bɔl]", example: "Play with a ball." },
+            { id: "s3_15", word: "car", zh: "汽車", icon: "🚗", phonics: "[kɑr]", example: "A fast car." }
+        ],
+        4: [
+            { id: "s4_1", word: "ruler", zh: "尺", icon: "📏", phonics: "[ˈrulɚ]", example: "A long ruler." },
+            { id: "s4_2", word: "pencil", zh: "鉛筆", icon: "✏️", phonics: "[ˈpɛnsl]", example: "Draw with a pencil." },
+            { id: "s4_3", word: "chair", zh: "椅子", icon: "🪑", phonics: "[tʃɛr]", example: "Sit on the chair." },
+            { id: "s4_4", word: "table", zh: "餐桌", icon: "🪵", phonics: "[ˈtebl]", example: "On the table." },
+            { id: "s4_5", word: "black", zh: "黑色", icon: "⚫", phonics: "[blæk]", example: "Black night." },
+            { id: "s4_6", word: "white", zh: "白色", icon: "⚪", phonics: "[waɪt]", example: "White snow." },
+            { id: "s4_7", word: "pink", zh: "粉紅色", icon: "🌸", phonics: "[pɪŋk]", example: "Pink flower." },
+            { id: "s4_8", word: "bread", zh: "麵包", icon: "🍞", phonics: "[brɛd]", example: "Warm bread." },
+            { id: "s4_9", word: "water", zh: "水", icon: "💧", phonics: "[ˈwɔtɚ]", example: "Drink pure water." },
+            { id: "s4_10", word: "rice", zh: "米飯", icon: "🍚", phonics: "[raɪs]", example: "Yummy rice." },
+            { id: "s4_11", word: "brother", zh: "兄弟/哥哥", icon: "👦", phonics: "[ˈbrʌðɚ]", example: "My older brother." },
+            { id: "s4_12", word: "sister", zh: "姊妹/妹妹", icon: "👧", phonics: "[ˈsɪstɚ]", example: "My little sister." },
+            { id: "s4_13", word: "father", zh: "父親/爸爸", icon: "👨", phonics: "[ˈfɑðɚ]", example: "Kind father." },
+            { id: "s4_14", word: "mother", zh: "母親/媽媽", icon: "👩", phonics: "[ˈmʌðɚ]", example: "Loving mother." },
+            { id: "s4_15", word: "boat", zh: "小船", icon: "⛵", phonics: "[bot]", example: "Sail a boat." }
+        ],
+        5: [
+            { id: "s5_1", word: "jump", zh: "跳躍", icon: "🦘", phonics: "[dʒʌmp]", example: "Jump high!" },
+            { id: "s5_2", word: "swim", zh: "游泳", icon: "🏊", phonics: "[swɪm]", example: "Swim in water." },
+            { id: "s5_3", word: "run", zh: "跑步", icon: "🏃", phonics: "[rʌn]", example: "Run very fast." },
+            { id: "s5_4", word: "eat", zh: "吃", icon: "🍽️", phonics: "[it]", example: "Eat healthy food." },
+            { id: "s5_5", word: "sleep", zh: "睡覺", icon: "💤", phonics: "[slip]", example: "Sleep at night." },
+            { id: "s5_6", word: "read", zh: "閱讀", icon: "📚", phonics: "[rid]", example: "Read a story." },
+            { id: "s5_7", word: "write", zh: "寫字", icon: "✍️", phonics: "[raɪt]", example: "Write your name." },
+            { id: "s5_8", word: "sing", zh: "唱歌", icon: "🎤", phonics: "[sɪŋ]", example: "Sing a song." },
+            { id: "s5_9", word: "dance", zh: "跳舞", icon: "💃", phonics: "[dæns]", example: "Dance together." },
+            { id: "s5_10", word: "walk", zh: "走路/散步", icon: "🚶", phonics: "[wɔk]", example: "Walk in the park." },
+            { id: "s5_11", word: "look", zh: "看", icon: "👀", phonics: "[lʊk]", example: "Look at the sky." },
+            { id: "s5_12", word: "open", zh: "打開", icon: "🔓", phonics: "[ˈopən]", example: "Open the box." },
+            { id: "s5_13", word: "close", zh: "關閉", icon: "🔒", phonics: "[kloz]", example: "Close the door." },
+            { id: "s5_14", word: "play", zh: "玩耍", icon: "🎮", phonics: "[ple]", example: "Play a game." },
+            { id: "s5_15", word: "stop", zh: "停止", icon: "🛑", phonics: "[stɑp]", example: "Stop here." }
+        ],
+        6: [
+            { id: "s6_1", word: "mouth", zh: "嘴巴", icon: "👄", phonics: "[maʊθ]", example: "Open your mouth." },
+            { id: "s6_2", word: "ear", zh: "耳朵", icon: "👂", phonics: "[ɪr]", example: "Listen with ears." },
+            { id: "s6_3", word: "head", zh: "頭部", icon: "👦", phonics: "[hɛd]", example: "Nod your head." },
+            { id: "s6_4", word: "arm", zh: "手臂", icon: "💪", phonics: "[ɑrm]", example: "Strong arm." },
+            { id: "s6_5", word: "leg", zh: "腿", icon: "🦵", phonics: "[lɛg]", example: "Long legs." },
+            { id: "s6_6", word: "rain", zh: "下雨", icon: "🌧️", phonics: "[ren]", example: "Rainy day." },
+            { id: "s6_7", word: "wind", zh: "微風/大風", icon: "💨", phonics: "[wɪnd]", example: "Cool wind." },
+            { id: "s6_8", word: "cloud", zh: "白雲", icon: "☁️", phonics: "[klaʊd]", example: "White clouds." },
+            { id: "s6_9", word: "moon", zh: "月亮", icon: "🌙", phonics: "[mun]", example: "The moon shines." },
+            { id: "s6_10", word: "river", zh: "河流", icon: "🌊", phonics: "[ˈrɪvɚ]", example: "A long river." },
+            { id: "s6_11", word: "lake", zh: "湖泊", icon: "🛶", phonics: "[lek]", example: "Fish in the lake." },
+            { id: "s6_12", word: "park", zh: "公園", icon: "🏞️", phonics: "[pɑrk]", example: "Fun in the park." },
+            { id: "s6_13", word: "farm", zh: "農場", icon: "🚜", phonics: "[fɑrm]", example: "Animals on the farm." },
+            { id: "s6_14", word: "room", zh: "房間", icon: "🏠", phonics: "[rum]", example: "Clean your room." },
+            { id: "s6_15", word: "house", zh: "房屋/家", icon: "🏡", phonics: "[haʊs]", example: "A sweet house." }
+        ],
+        7: [
+            { id: "s7_1", word: "happy", zh: "快樂的", icon: "😄", phonics: "[ˈhæpi]", example: "I feel happy." },
+            { id: "s7_2", word: "sad", zh: "難過的", icon: "😢", phonics: "[sæd]", example: "Don't be sad." },
+            { id: "s7_3", word: "big", zh: "巨大的", icon: "🐘", phonics: "[bɪg]", example: "A big elephant." },
+            { id: "s7_4", word: "small", zh: "小巧的", icon: "🐭", phonics: "[smɔl]", example: "A small mouse." },
+            { id: "s7_5", word: "fast", zh: "快速的", icon: "⚡", phonics: "[fæst]", example: "Run very fast." },
+            { id: "s7_6", word: "slow", zh: "緩慢的", icon: "🐢", phonics: "[slo]", example: "Slow turtle." },
+            { id: "s7_7", word: "hot", zh: "炎熱的", icon: "🔥", phonics: "[hɑt]", example: "Hot summer." },
+            { id: "s7_8", word: "cold", zh: "寒冷的", icon: "🧊", phonics: "[kold]", example: "Cold ice." },
+            { id: "s7_9", word: "doctor", zh: "醫生", icon: "👨‍⚕️", phonics: "[ˈdɑktɚ]", example: "See a doctor." },
+            { id: "s7_10", word: "teacher", zh: "老師", icon: "👩‍🏫", phonics: "[ˈtitʃɚ]", example: "Our kind teacher." },
+            { id: "s7_11", word: "farmer", zh: "農夫", icon: "👨‍🌾", phonics: "[ˈfɑrmɚ]", example: "Hardworking farmer." },
+            { id: "s7_12", word: "driver", zh: "司機", icon: "👨‍✈️", phonics: "[ˈdraɪvɚ]", example: "The bus driver." },
+            { id: "s7_13", word: "cook", zh: "廚師", icon: "👨‍🍳", phonics: "[kʊk]", example: "A talented cook." },
+            { id: "s7_14", word: "king", zh: "國王", icon: "👑", phonics: "[kɪŋ]", example: "The brave king." },
+            { id: "s7_15", word: "queen", zh: "女王/王后", icon: "👸", phonics: "[kwin]", example: "The kind queen." }
+        ],
+        8: [
+            { id: "s8_1", word: "spring", zh: "春天", icon: "🌱", phonics: "[sprɪŋ]", example: "Warm spring." },
+            { id: "s8_2", word: "summer", zh: "夏天", icon: "🏖️", phonics: "[ˈsʌmɚ]", example: "Sunny summer." },
+            { id: "s8_3", word: "autumn", zh: "秋天", icon: "🍂", phonics: "[ˈɔtəm]", example: "Golden autumn." },
+            { id: "s8_4", word: "winter", zh: "冬天", icon: "⛄", phonics: "[ˈwɪntɚ]", example: "Cold winter." },
+            { id: "s8_5", word: "sunny", zh: "晴朗的", icon: "☀️", phonics: "[ˈsʌni]", example: "A sunny morning." },
+            { id: "s8_6", word: "rainy", zh: "下雨的", icon: "🌧️", phonics: "[ˈreni]", example: "Take an umbrella." },
+            { id: "s8_7", word: "windy", zh: "刮風的", icon: "🍃", phonics: "[ˈwɪndi]", example: "A windy afternoon." },
+            { id: "s8_8", word: "snowy", zh: "下雪的", icon: "❄️", phonics: "[ˈsnoɪ]", example: "Make a snowman." },
+            { id: "s8_9", word: "train", zh: "火車", icon: "🚆", phonics: "[tren]", example: "Ride the train." },
+            { id: "s8_10", word: "ship", zh: "輪船", icon: "🚢", phonics: "[ʃɪp]", example: "A big ship." },
+            { id: "s8_11", word: "plane", zh: "飛機", icon: "✈️", phonics: "[plen]", example: "Fly in a plane." },
+            { id: "s8_12", word: "bike", zh: "腳踏車", icon: "🚲", phonics: "[baɪk]", example: "Ride a bike." },
+            { id: "s8_13", word: "watch", zh: "手錶", icon: "⌚", phonics: "[wɑtʃ]", example: "Check the watch." },
+            { id: "s8_14", word: "clock", zh: "時鐘", icon: "⏰", phonics: "[klɑk]", example: "Tick tock clock." },
+            { id: "s8_15", word: "light", zh: "燈光/光明", icon: "💡", phonics: "[laɪt]", example: "Turn on the light." }
+        ],
+        9: [
+            { id: "s9_1", word: "animal", zh: "動物", icon: "🐾", phonics: "[ˈænəml]", example: "Love animals." },
+            { id: "s9_2", word: "family", zh: "家庭", icon: "👨‍👩‍👧‍👦", phonics: "[ˈfæməli]", example: "I love my family." },
+            { id: "s9_3", word: "orange", zh: "橘子/柳橙", icon: "🍊", phonics: "[ˈɔrɪndʒ]", example: "Juicy orange." },
+            { id: "s9_4", word: "banana", zh: "香蕉", icon: "🍌", phonics: "[bəˈnænə]", example: "Monkeys eat bananas." },
+            { id: "s9_5", word: "purple", zh: "紫色", icon: "🟣", phonics: "[ˈpɝpl]", example: "Purple grapes." },
+            { id: "s9_6", word: "yellow", zh: "黃色", icon: "🟡", phonics: "[ˈjɛlo]", example: "Yellow lemon." },
+            { id: "s9_7", word: "monkey", zh: "猴子", icon: "🐵", phonics: "[ˈmʌŋki]", example: "A smart monkey." },
+            { id: "s9_8", word: "tiger", zh: "老虎", icon: "🐯", phonics: "[ˈtaɪgɚ]", example: "A fierce tiger." },
+            { id: "s9_9", word: "elephant", zh: "大象", icon: "🐘", phonics: "[ˈɛləfənt]", example: "Huge elephant." },
+            { id: "s9_10", word: "rabbit", zh: "兔子", icon: "🐰", phonics: "[ˈræbɪt]", example: "A fast rabbit." },
+            { id: "s9_11", word: "garden", zh: "花園", icon: "🌻", phonics: "[ˈgɑrdn]", example: "A flower garden." },
+            { id: "s9_12", word: "school", zh: "學校", icon: "🏫", phonics: "[skul]", example: "Go to school." },
+            { id: "s9_13", word: "kitchen", zh: "廚房", icon: "🍳", phonics: "[ˈkɪtʃɪn]", example: "Cook in kitchen." },
+            { id: "s9_14", word: "dinner", zh: "晚餐", icon: "🍲", phonics: "[ˈdɪnɚ]", example: "Delicious dinner." },
+            { id: "s9_15", word: "lunch", zh: "午餐", icon: "🥪", phonics: "[lʌntʃ]", example: "Healthy lunch." }
+        ],
+        10: [
+            { id: "s10_1", word: "champion", zh: "冠軍/第一名", icon: "🏆", phonics: "[ˈtʃæmpiən]", example: "You are the champion!" },
+            { id: "s10_2", word: "hero", zh: "勇者/英雄", icon: "🦸", phonics: "[ˈhɪro]", example: "A legendary hero." },
+            { id: "s10_3", word: "dragon", zh: "神龍/巨龍", icon: "🐲", phonics: "[ˈdrægən]", example: "The fiery dragon." },
+            { id: "s10_4", word: "castle", zh: "城堡", icon: "🏰", phonics: "[ˈkæsl]", example: "The royal castle." },
+            { id: "s10_5", word: "treasure", zh: "寶藏", icon: "💎", phonics: "[ˈtrɛʒɚ]", example: "Find hidden treasure." },
+            { id: "s10_6", word: "monster", zh: "怪獸/魔物", icon: "👾", phonics: "[ˈmɑnstɚ]", example: "Defeat the monster." },
+            { id: "s10_7", word: "adventure", zh: "大冒險", icon: "🗺️", phonics: "[ədˈvɛntʃɚ]", example: "An epic adventure." },
+            { id: "s10_8", word: "diamond", zh: "鑽石", icon: "💎", phonics: "[ˈdaɪəmənd]", example: "Sparkling diamond." },
+            { id: "s10_9", word: "golden", zh: "黃金的", icon: "🪙", phonics: "[ˈgoldn]", example: "Golden crown." },
+            { id: "s10_10", word: "magic", zh: "魔法/神奇的", icon: "🪄", phonics: "[ˈmædʒɪk]", example: "Cast a magic spell." },
+            { id: "s10_11", word: "victory", zh: "勝利", icon: "✌️", phonics: "[ˈvɪktəri]", example: "Claim the victory!" },
+            { id: "s10_12", word: "power", zh: "力量/能量", icon: "⚡", phonics: "[ˈpaʊɚ]", example: "Great power." },
+            { id: "s10_13", word: "brave", zh: "勇敢的", icon: "🛡️", phonics: "[brev]", example: "A brave warrior." },
+            { id: "s10_14", word: "friend", zh: "好朋友", icon: "🤝", phonics: "[frɛnd]", example: "Friends forever." },
+            { id: "s10_15", word: "world", zh: "世界", icon: "🌍", phonics: "[wɝld]", example: "Save the world." }
+        ]
+    };
+
+    // Flatten helper for Dex
+    function getAllVocabularyList() {
+        let list = [];
+        for (let s = 1; s <= 10; s++) {
+            list = list.concat(STAGE_VOCABULARY[s]);
+        }
+        return list;
+    }
+
+    /* =========================================================================
+       2. SOUND EFFECTS (Web Audio API Synthesizer)
+       ========================================================================= */
+    class SoundFX {
+        constructor() {
+            this.ctx = null;
+            this.enabled = true;
+        }
+
+        init() {
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) this.ctx = new AudioCtx();
+            }
+        }
+
+        playTone(freq, type = 'sine', duration = 0.15, vol = 0.1) {
+            if (!this.enabled) return;
+            try {
+                this.init();
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration);
+            } catch (e) {
+                console.warn("Audio play error", e);
+            }
+        }
+
+        playMining() {
+            this.playTone(320, 'square', 0.08, 0.08);
+            setTimeout(() => this.playTone(580, 'triangle', 0.12, 0.12), 60);
+        }
+
+        playFishing() {
+            this.playTone(400, 'sine', 0.1, 0.08);
+            setTimeout(() => this.playTone(800, 'sine', 0.2, 0.1), 100);
+        }
+
+        playAttack() {
+            this.playTone(220, 'sawtooth', 0.1, 0.12);
+            setTimeout(() => this.playTone(110, 'sawtooth', 0.18, 0.12), 60);
+        }
+
+        playBossRoar() {
+            this.playTone(120, 'sawtooth', 0.3, 0.2);
+            setTimeout(() => this.playTone(85, 'square', 0.4, 0.25), 150);
+        }
+
+        playCorrect() {
+            this.playTone(523.25, 'triangle', 0.1, 0.15); // C5
+            setTimeout(() => this.playTone(659.25, 'triangle', 0.1, 0.15), 90); // E5
+            setTimeout(() => this.playTone(783.99, 'triangle', 0.2, 0.18), 180); // G5
+            setTimeout(() => this.playTone(1046.50, 'triangle', 0.3, 0.2), 270); // C6
+        }
+
+        playWrong() {
+            this.playTone(280, 'sawtooth', 0.15, 0.12);
+            setTimeout(() => this.playTone(200, 'sawtooth', 0.25, 0.15), 140);
+        }
+
+        playStageClear() {
+            const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+            notes.forEach((n, i) => {
+                setTimeout(() => this.playTone(n, 'triangle', 0.25, 0.2), i * 120);
+            });
+        }
+
+        playBuy() {
+            this.playTone(440, 'sine', 0.08, 0.1);
+            setTimeout(() => this.playTone(880, 'triangle', 0.2, 0.15), 80);
+        }
+    }
+
+    const sfx = new SoundFX();
+
+    // Web Speech API for authentic English pronunciation
+    function speakEnglishWord(word) {
+        if (!('speechSynthesis' in window)) return;
+        try {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(word);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.85;
+            utterance.pitch = 1.05;
+            window.speechSynthesis.speak(utterance);
+        } catch (e) {
+            console.warn("Speech synthesis error", e);
+        }
+    }
+
+    /* =========================================================================
+       3. GAME STATE & SAVE SYSTEM
+       ========================================================================= */
+    const gameState = {
+        currentStage: 1, // 1 ~ 10
+        stageCorrectCount: 0, // 0 ~ 15 per stage
+        gold: 100,
+        gems: 0,
+        unlockedWords: new Set(["s1_1", "s1_2"]),
+        
+        // Equipment Upgrades
+        pickaxeTier: 1,
+        fishingRodTier: 1,
+        swordTier: 1,
+        speedTier: 1,
+
+        // Settings
+        settings: {
+            touchControl: true,
+            swapHand: false,
+            autoVoice: true,
+            sfx: true
+        }
+    };
+
+    function loadSavedGame() {
+        try {
+            const saved = localStorage.getItem('mining_king_save_v2');
+            if (saved) {
+                const data = JSON.parse(saved);
+                gameState.currentStage = data.currentStage ?? 1;
+                gameState.stageCorrectCount = data.stageCorrectCount ?? 0;
+                gameState.gold = data.gold ?? 100;
+                gameState.gems = data.gems ?? 0;
+                gameState.pickaxeTier = data.pickaxeTier ?? 1;
+                gameState.fishingRodTier = data.fishingRodTier ?? 1;
+                gameState.swordTier = data.swordTier ?? 1;
+                gameState.speedTier = data.speedTier ?? 1;
+                if (data.unlockedWords) {
+                    gameState.unlockedWords = new Set(data.unlockedWords);
+                }
+                if (data.settings) {
+                    gameState.settings = { ...gameState.settings, ...data.settings };
+                }
+            }
+        } catch (e) {
+            console.warn("Load save failed", e);
+        }
+    }
+
+    function saveGame() {
+        try {
+            const data = {
+                currentStage: gameState.currentStage,
+                stageCorrectCount: gameState.stageCorrectCount,
+                gold: gameState.gold,
+                gems: gameState.gems,
+                pickaxeTier: gameState.pickaxeTier,
+                fishingRodTier: gameState.fishingRodTier,
+                swordTier: gameState.swordTier,
+                speedTier: gameState.speedTier,
+                unlockedWords: Array.from(gameState.unlockedWords),
+                settings: gameState.settings
+            };
+            localStorage.setItem('mining_king_save_v2', JSON.stringify(data));
+        } catch (e) {
+            console.warn("Save failed", e);
+        }
+    }
+
+    /* =========================================================================
+       4. THREE.JS 3D WORLD & DYNAMIC STAGE GENERATION
+       ========================================================================= */
+    let scene, camera, renderer;
+    let player, playerMesh, playerToolMesh;
+    let worldGroup; // Dynamic stage meshes
+    let bossMeshGroup = null;
+    let interactiveObjects = [];
+    let currentNearbyObject = null;
+    let clock = new THREE.Clock();
+
+    // Input States
+    const keys = { w: false, a: false, s: false, d: false, k: false };
+    const joystick = { x: 0, y: 0, active: false };
+
+    // Shop Upgrade Config
+    const SHOP_CATALOG = [
+        {
+            id: 'pick_2', type: 'pickaxe', tier: 2, name: '🪨 石頭十字鎬',
+            desc: '採礦效率提高，每次答對採礦額外 +30 金幣！', cost: 200, icon: '⛏️'
+        },
+        {
+            id: 'pick_3', type: 'pickaxe', tier: 3, name: '⚙️ 鋼鐵十字鎬',
+            desc: '閃閃發亮的鋼鐵十字鎬，有機會挖出珍貴紅寶石！', cost: 500, icon: '⛏️'
+        },
+        {
+            id: 'pick_4', type: 'pickaxe', tier: 4, name: '✨ 鑽石神鎬',
+            desc: '傳奇頂級十字鎬！採礦金幣 ×2.5 倍，必掉鑽石！', cost: 1200, icon: '💎'
+        },
+        {
+            id: 'rod_2', type: 'fishingRod', tier: 2, name: '🎣 碳纖維高級釣竿',
+            desc: '釣魚更順暢，捕獲傳奇金魚獎勵 +80 金幣！', cost: 250, icon: '🎣'
+        },
+        {
+            id: 'sword_2', type: 'sword', tier: 2, name: '⚔️ 勇者聖光劍',
+            desc: '大幅削弱大魔王史萊姆防禦，戰鬥金幣 ×2 倍！', cost: 400, icon: '🗡️'
+        },
+        {
+            id: 'boots_2', type: 'speed', tier: 2, name: '👟 疾風之靴',
+            desc: '在大地圖上探索速度提升 +40%，跑得像風一樣快！', cost: 300, icon: '🥾'
+        }
+    ];
+
+    function init3DWorld() {
+        const container = document.getElementById('canvas-container');
+
+        // 1. Scene & Camera
+        scene = new THREE.Scene();
+
+        camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 24, 28);
+
+        // 2. Renderer
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.appendChild(renderer.domElement);
+
+        // 3. Lighting
+        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x448844, 0.7);
+        hemiLight.position.set(0, 50, 0);
+        scene.add(hemiLight);
+
+        const dirLight = new THREE.DirectionalLight(0xfffaed, 0.9);
+        dirLight.position.set(30, 50, 30);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 1024;
+        dirLight.shadow.mapSize.height = 1024;
+        dirLight.shadow.camera.near = 0.5;
+        dirLight.shadow.camera.far = 200;
+        const d = 50;
+        dirLight.shadow.camera.left = -d;
+        dirLight.shadow.camera.right = d;
+        dirLight.shadow.camera.top = d;
+        dirLight.shadow.camera.bottom = -d;
+        scene.add(dirLight);
+
+        const ambient = new THREE.AmbientLight(0xffe082, 0.35);
+        scene.add(ambient);
+
+        // 4. Create Player Character
+        createPlayerCharacter();
+
+        // 5. Load Current Stage Map
+        buildStageWorld(gameState.currentStage);
+
+        // 6. Window Resize
+        window.addEventListener('resize', onWindowResize, false);
+    }
+
+    function onWindowResize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    /* =========================================================================
+       5. DYNAMIC STAGE MAP BUILDER (Island scales up with each stage)
+       ========================================================================= */
+    function buildStageWorld(stageNum) {
+        // Clear previous world meshes
+        if (worldGroup) {
+            scene.remove(worldGroup);
+        }
+        worldGroup = new THREE.Group();
+        interactiveObjects = [];
+
+        const stageConfig = STAGES_CONFIG[stageNum - 1] || STAGES_CONFIG[0];
+        const r = stageConfig.islandRadius;
+
+        // Update Scene Fog & Sky
+        scene.background = new THREE.Color(stageConfig.skyColor);
+        scene.fog = new THREE.FogExp2(stageConfig.fogColor, 0.012 - (stageNum * 0.0005));
+
+        // Main Scaled Island
+        const islandGeo = new THREE.CylinderGeometry(r, r + 6, 7, 36);
+        const islandMat = new THREE.MeshLambertMaterial({ color: stageConfig.groundColor });
+        const island = new THREE.Mesh(islandGeo, islandMat);
+        island.position.y = -3.5;
+        island.receiveShadow = true;
+        worldGroup.add(island);
+
+        // Under-island rock base
+        const soilGeo = new THREE.CylinderGeometry(r + 6, r + 2, 5, 36);
+        const soilMat = new THREE.MeshLambertMaterial({ color: 0x4E342E });
+        const soil = new THREE.Mesh(soilGeo, soilMat);
+        soil.position.y = -7.5;
+        worldGroup.add(soil);
+
+        // Fishing Pond (Positioned dynamically according to radius)
+        const pondR = 8 + (stageNum * 0.5);
+        const pondGeo = new THREE.CylinderGeometry(pondR, pondR, 0.4, 24);
+        const pondMat = new THREE.MeshPhongMaterial({
+            color: 0x29B6F6,
+            transparent: true,
+            opacity: 0.85,
+            shininess: 90
+        });
+        const pond = new THREE.Mesh(pondGeo, pondMat);
+        const pondX = -(r * 0.55);
+        const pondZ = -(r * 0.35);
+        pond.position.set(pondX, 0.1, pondZ);
+        pond.receiveShadow = true;
+        worldGroup.add(pond);
+
+        // Pier at pond
+        const dockGeo = new THREE.BoxGeometry(4.5, 0.3, 8);
+        const woodMat = new THREE.MeshLambertMaterial({ color: 0x8D6E63 });
+        const dock = new THREE.Mesh(dockGeo, woodMat);
+        dock.position.set(pondX + (pondR * 0.6), 0.3, pondZ + (pondR * 0.6));
+        dock.castShadow = true;
+        dock.receiveShadow = true;
+        worldGroup.add(dock);
+
+        // Fishing spots at the pond
+        createFishingSpot("fish_1", "清涼魚影水域 🎣", pondX + (pondR * 0.4), 0, pondZ + (pondR * 0.4), "fish", "揮竿釣魚 (回答單字捕獲大魚)");
+        createFishingSpot("fish_2", "深淵秘境泉水 🐠", pondX - (pondR * 0.4), 0, pondZ - (pondR * 0.4), "fish", "深水捕魚 (回答進階單字)");
+
+        // Cobblestones
+        for (let i = 0; i < 20 + stageNum * 3; i++) {
+            const stoneGeo = new THREE.CylinderGeometry(1.2 + Math.random() * 0.5, 1.5, 0.15, 7);
+            const stoneMat = new THREE.MeshLambertMaterial({ color: 0x90A4AE });
+            const stone = new THREE.Mesh(stoneGeo, stoneMat);
+            const a = Math.random() * Math.PI * 2;
+            const dist = Math.random() * (r * 0.7);
+            stone.position.set(Math.cos(a) * dist, 0.08, Math.sin(a) * dist);
+            stone.receiveShadow = true;
+            worldGroup.add(stone);
+        }
+
+        // Generate Mineral Nodes around the Island
+        const oreColors = [0xFFD700, 0x00E5FF, 0xFF1744, 0x00E676, 0xAB47BC, 0xFF9100];
+        const oreNames = ["黃金金礦石 ⛏️", "璀璨鑽石礦 💎", "烈焰紅寶石 🔴", "翡翠綠寶石 🟢", "紫晶能量礦 🟣", "日陽琥珀礦 🟡"];
+        
+        // Spawn 8 Mineral Nodes across the larger island
+        for (let i = 0; i < 8; i++) {
+            const angle = (i / 8) * Math.PI * 2 + 0.3;
+            const dist = (r * 0.45) + (Math.random() * (r * 0.35));
+            const ox = Math.cos(angle) * dist;
+            const oz = Math.sin(angle) * dist;
+            const colIdx = i % oreColors.length;
+            createOreNode(
+                `ore_${i}`,
+                `${oreNames[colIdx]}`,
+                ox, 0, oz,
+                oreColors[colIdx],
+                "mine",
+                `採集${oreNames[colIdx]} (挑戰本關單字)`
+            );
+        }
+
+        // Blacksmith NPC Village (North Center)
+        createShopNPC("npc_blacksmith", "鐵匠巴迪 ⚒️", 0, 0, -(r * 0.6), "shop", "與鐵匠對話 (升級十字鎬、釣竿與勇者之劍)");
+
+        // ==========================================
+        // 👿 SPAWN STAGE BOSS DEMON SLIME (可怕大魔王)
+        // ==========================================
+        const bossX = (r * 0.55);
+        const bossZ = (r * 0.45);
+        createTerrifyingBossSlime(
+            "stage_boss_slime",
+            stageConfig.bossName,
+            bossX, 0, bossZ,
+            stageConfig.bossColor,
+            stageConfig.bossScale,
+            "boss",
+            `⚔️ 挑戰【${stageConfig.bossName}】(決戰大魔王獲取巨額賞金！)`
+        );
+
+        // Decorate Trees & Landmarks
+        decorateIsland(r, stageNum);
+
+        scene.add(worldGroup);
+
+        // Reset player to safe spawn center
+        if (player) {
+            player.position.set(0, 0, 4);
+        }
+    }
+
+    /* =========================================================================
+       6. TERRIFYING BOSS SLIME 3D MESH BUILDER (可怕大魔王史萊姆)
+       ========================================================================= */
+    function createTerrifyingBossSlime(id, name, x, y, z, colorHex, scale, type, promptText) {
+        const group = new THREE.Group();
+        group.position.set(x, y, z);
+        group.scale.set(scale, scale, scale);
+
+        // 1. Dark Magic Boss Altar Ring
+        const altarGeo = new THREE.RingGeometry(2.0, 2.6, 32);
+        const altarMat = new THREE.MeshBasicMaterial({
+            color: 0xD50000,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.85
+        });
+        const altar = new THREE.Mesh(altarGeo, altarMat);
+        altar.rotation.x = -Math.PI / 2;
+        altar.position.y = 0.06;
+        group.add(altar);
+
+        // 2. Huge Menacing Slime Body (Dark translucent gel with spikes)
+        const slimeGeo = new THREE.SphereGeometry(1.6, 24, 24);
+        const slimeMat = new THREE.MeshPhongMaterial({
+            color: colorHex,
+            emissive: 0x330000,
+            emissiveIntensity: 0.4,
+            shininess: 90,
+            transparent: true,
+            opacity: 0.92
+        });
+        const slime = new THREE.Mesh(slimeGeo, slimeMat);
+        slime.position.y = 1.5;
+        slime.scale.set(1.2, 0.9, 1.2);
+        slime.castShadow = true;
+        group.add(slime);
+
+        // 3. Demonic Sharp Horns / Spikes on head
+        const hornMat = new THREE.MeshPhongMaterial({ color: 0x1A0933, shininess: 80 });
+        
+        const leftHorn = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.3, 6), hornMat);
+        leftHorn.position.set(-0.8, 2.5, 0.3);
+        leftHorn.rotation.z = Math.PI / 5;
+        leftHorn.rotation.x = -0.2;
+        group.add(leftHorn);
+
+        const rightHorn = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.3, 6), hornMat);
+        rightHorn.position.set(0.8, 2.5, 0.3);
+        rightHorn.rotation.z = -Math.PI / 5;
+        rightHorn.rotation.x = -0.2;
+        group.add(rightHorn);
+
+        // Center Crown Spike
+        const centerHorn = new THREE.Mesh(new THREE.ConeGeometry(0.4, 1.5, 6), hornMat);
+        centerHorn.position.set(0, 2.8, 0);
+        group.add(centerHorn);
+
+        // 4. Glowing Fiery Red Eyes (Menacing Boss Gaze)
+        const eyeGeo = new THREE.SphereGeometry(0.3, 12, 12);
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0xFF1744 }); // Fiery glowing red
+
+        const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+        leftEye.position.set(-0.55, 1.7, 1.3);
+        group.add(leftEye);
+
+        const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
+        rightEye.position.set(0.55, 1.7, 1.3);
+        group.add(rightEye);
+
+        // Slit Pupils
+        const pupilGeo = new THREE.BoxGeometry(0.12, 0.4, 0.15);
+        const pupilMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+        const leftPupil = new THREE.Mesh(pupilGeo, pupilMat);
+        leftPupil.position.set(-0.55, 1.7, 1.5);
+        group.add(leftPupil);
+
+        const rightPupil = new THREE.Mesh(pupilGeo, pupilMat);
+        rightPupil.position.set(0.55, 1.7, 1.5);
+        group.add(rightPupil);
+
+        // 5. Angry Boss Teeth / Fangs
+        const fangMat = new THREE.MeshLambertMaterial({ color: 0xFFFFFF });
+        for (let fx of [-0.4, -0.15, 0.15, 0.4]) {
+            const fang = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.4, 4), fangMat);
+            fang.position.set(fx, 1.1, 1.45);
+            fang.rotation.x = Math.PI;
+            group.add(fang);
+        }
+
+        // 6. Boss Crown / Aura floating
+        const auraGeo = new THREE.TorusGeometry(1.8, 0.1, 8, 24);
+        const auraMat = new THREE.MeshBasicMaterial({ color: 0xFF5252 });
+        const aura = new THREE.Mesh(auraGeo, auraMat);
+        aura.rotation.x = Math.PI / 2;
+        aura.position.y = 3.2;
+        group.add(aura);
+
+        worldGroup.add(group);
+        bossMeshGroup = group;
+
+        interactiveObjects.push({
+            id,
+            name,
+            type,
+            promptText,
+            mesh: group,
+            pos: new THREE.Vector3(x, 0, z),
+            radius: 5.0 * (scale * 0.7),
+            colorHex: 0xD32F2F
+        });
+    }
+
+    function createOreNode(id, name, x, y, z, colorHex, type, promptText) {
+        const group = new THREE.Group();
+        group.position.set(x, y, z);
+
+        const rockGeo = new THREE.DodecahedronGeometry(1.6, 0);
+        const rockMat = new THREE.MeshLambertMaterial({ color: 0x546E7A });
+        const rock = new THREE.Mesh(rockGeo, rockMat);
+        rock.position.y = 1.0;
+        rock.castShadow = true;
+        rock.receiveShadow = true;
+        group.add(rock);
+
+        for (let i = 0; i < 4; i++) {
+            const crystalGeo = new THREE.ConeGeometry(0.45, 1.4, 5);
+            const crystalMat = new THREE.MeshPhongMaterial({
+                color: colorHex,
+                emissive: colorHex,
+                emissiveIntensity: 0.35,
+                shininess: 100
+            });
+            const crystal = new THREE.Mesh(crystalGeo, crystalMat);
+            crystal.position.set(
+                (Math.random() - 0.5) * 1.6,
+                1.4 + Math.random() * 0.6,
+                (Math.random() - 0.5) * 1.6
+            );
+            crystal.rotation.set(
+                (Math.random() - 0.5) * 0.8,
+                Math.random() * Math.PI,
+                (Math.random() - 0.5) * 0.8
+            );
+            crystal.castShadow = true;
+            group.add(crystal);
+        }
+
+        const ringGeo = new THREE.RingGeometry(1.8, 2.2, 16);
+        const ringMat = new THREE.MeshBasicMaterial({
+            color: colorHex,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.6
+        });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = 0.05;
+        group.add(ring);
+
+        worldGroup.add(group);
+
+        interactiveObjects.push({
+            id,
+            name,
+            type,
+            promptText,
+            mesh: group,
+            pos: new THREE.Vector3(x, 0, z),
+            radius: 3.8,
+            colorHex
+        });
+    }
+
+    function createFishingSpot(id, name, x, y, z, type, promptText) {
+        const group = new THREE.Group();
+        group.position.set(x, y, z);
+
+        const ringGeo = new THREE.RingGeometry(1.5, 2.2, 24);
+        const ringMat = new THREE.MeshBasicMaterial({
+            color: 0x00E5FF,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.7
+        });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = 0.2;
+        group.add(ring);
+
+        const fishGeo = new THREE.ConeGeometry(0.4, 1.2, 5);
+        const fishMat = new THREE.MeshLambertMaterial({ color: 0xFF9100 });
+        const fish = new THREE.Mesh(fishGeo, fishMat);
+        fish.rotation.z = Math.PI / 2;
+        fish.position.y = 0.6;
+        group.add(fish);
+
+        worldGroup.add(group);
+
+        interactiveObjects.push({
+            id,
+            name,
+            type,
+            promptText,
+            mesh: group,
+            pos: new THREE.Vector3(x, 0, z),
+            radius: 3.8,
+            colorHex: 0x29B6F6
+        });
+    }
+
+    function createShopNPC(id, name, x, y, z, type, promptText) {
+        const group = new THREE.Group();
+        group.position.set(x, y, z);
+
+        const roofGeo = new THREE.ConeGeometry(3.8, 2.0, 4);
+        const roofMat = new THREE.MeshLambertMaterial({ color: 0xD32F2F });
+        const roof = new THREE.Mesh(roofGeo, roofMat);
+        roof.position.y = 4.4;
+        roof.rotation.y = Math.PI / 4;
+        group.add(roof);
+
+        const pillarGeo = new THREE.CylinderGeometry(0.15, 0.15, 3.4);
+        const pillarMat = new THREE.MeshLambertMaterial({ color: 0x8D6E63 });
+        for (let px of [-2.0, 2.0]) {
+            for (let pz of [-2.0, 2.0]) {
+                const pillar = new THREE.Mesh(pillarGeo, pillarMat);
+                pillar.position.set(px, 1.7, pz);
+                group.add(pillar);
+            }
+        }
+
+        const anvilGeo = new THREE.BoxGeometry(1.6, 1.2, 1.0);
+        const anvilMat = new THREE.MeshLambertMaterial({ color: 0x37474F });
+        const anvil = new THREE.Mesh(anvilGeo, anvilMat);
+        anvil.position.set(0, 0.6, 0.5);
+        anvil.castShadow = true;
+        group.add(anvil);
+
+        const npcBodyGeo = new THREE.CylinderGeometry(0.6, 0.7, 1.6, 12);
+        const npcBodyMat = new THREE.MeshLambertMaterial({ color: 0x5D4037 });
+        const npc = new THREE.Mesh(npcBodyGeo, npcBodyMat);
+        npc.position.set(0, 1.2, -0.4);
+        group.add(npc);
+
+        const npcHeadGeo = new THREE.SphereGeometry(0.55, 12, 12);
+        const npcHeadMat = new THREE.MeshLambertMaterial({ color: 0xFFCC80 });
+        const npcHead = new THREE.Mesh(npcHeadGeo, npcHeadMat);
+        npcHead.position.set(0, 2.3, -0.4);
+        group.add(npcHead);
+
+        worldGroup.add(group);
+
+        interactiveObjects.push({
+            id,
+            name,
+            type,
+            promptText,
+            mesh: group,
+            pos: new THREE.Vector3(x, 0, z),
+            radius: 4.8,
+            colorHex: 0xFFD54F
+        });
+    }
+
+    function decorateIsland(radius, stageNum) {
+        // Generate Trees
+        const treeCount = 10 + (stageNum * 3);
+        for (let i = 0; i < treeCount; i++) {
+            const tree = new THREE.Group();
+            const angle = Math.random() * Math.PI * 2;
+            const dist = 8 + Math.random() * (radius * 0.75);
+            tree.position.set(Math.cos(angle) * dist, 0, Math.sin(angle) * dist);
+
+            const trunkGeo = new THREE.CylinderGeometry(0.35, 0.5, 2.0, 8);
+            const trunkMat = new THREE.MeshLambertMaterial({ color: 0x5D4037 });
+            const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+            trunk.position.y = 1.0;
+            trunk.castShadow = true;
+            tree.add(trunk);
+
+            const foliageGeo = new THREE.DodecahedronGeometry(1.8, 1);
+            const foliageMat = new THREE.MeshLambertMaterial({ color: stageNum >= 7 ? 0x2E7D32 : 0x388E3C });
+            const foliage = new THREE.Mesh(foliageGeo, foliageMat);
+            foliage.position.y = 2.8;
+            foliage.castShadow = true;
+            tree.add(foliage);
+
+            worldGroup.add(tree);
+        }
+    }
+
+    function createPlayerCharacter() {
+        player = new THREE.Group();
+        player.position.set(0, 0, 4);
+
+        const bodyGeo = new THREE.BoxGeometry(1.2, 1.4, 0.9);
+        const bodyMat = new THREE.MeshLambertMaterial({ color: 0xFF7043 });
+        const body = new THREE.Mesh(bodyGeo, bodyMat);
+        body.position.y = 1.3;
+        body.castShadow = true;
+        player.add(body);
+
+        const headGeo = new THREE.BoxGeometry(1.1, 1.1, 1.1);
+        const headMat = new THREE.MeshLambertMaterial({ color: 0xFFD54F });
+        const head = new THREE.Mesh(headGeo, headMat);
+        head.position.y = 2.4;
+        head.castShadow = true;
+        player.add(head);
+
+        const eyeGeo = new THREE.BoxGeometry(0.18, 0.18, 0.1);
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x212121 });
+        
+        const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+        leftEye.position.set(-0.3, 2.45, 0.56);
+        player.add(leftEye);
+
+        const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
+        rightEye.position.set(0.3, 2.45, 0.56);
+        player.add(rightEye);
+
+        const hatGeo = new THREE.CylinderGeometry(0.9, 1.3, 0.4, 12);
+        const hatMat = new THREE.MeshLambertMaterial({ color: 0xFBC02D });
+        const hat = new THREE.Mesh(hatGeo, hatMat);
+        hat.position.y = 3.0;
+        hat.castShadow = true;
+        player.add(hat);
+
+        const lampGeo = new THREE.BoxGeometry(0.35, 0.35, 0.25);
+        const lampMat = new THREE.MeshBasicMaterial({ color: 0x00E5FF });
+        const lamp = new THREE.Mesh(lampGeo, lampMat);
+        lamp.position.set(0, 2.95, 0.7);
+        player.add(lamp);
+
+        const packGeo = new THREE.BoxGeometry(0.9, 1.0, 0.45);
+        const packMat = new THREE.MeshLambertMaterial({ color: 0x795548 });
+        const pack = new THREE.Mesh(packGeo, packMat);
+        pack.position.set(0, 1.3, -0.6);
+        player.add(pack);
+
+        const legGeo = new THREE.BoxGeometry(0.4, 0.8, 0.4);
+        const legMat = new THREE.MeshLambertMaterial({ color: 0x1976D2 });
+
+        const leftLeg = new THREE.Mesh(legGeo, legMat);
+        leftLeg.position.set(-0.35, 0.4, 0);
+        leftLeg.castShadow = true;
+        player.add(leftLeg);
+
+        const rightLeg = new THREE.Mesh(legGeo, legMat);
+        rightLeg.position.set(0.35, 0.4, 0);
+        rightLeg.castShadow = true;
+        player.add(rightLeg);
+
+        playerToolMesh = createPickaxeMesh();
+        playerToolMesh.position.set(0.9, 1.4, 0.4);
+        playerToolMesh.rotation.z = -Math.PI / 4;
+        player.add(playerToolMesh);
+
+        scene.add(player);
+    }
+
+    function createPickaxeMesh() {
+        const group = new THREE.Group();
+        const handleGeo = new THREE.CylinderGeometry(0.08, 0.08, 1.4);
+        const handleMat = new THREE.MeshLambertMaterial({ color: 0x8D6E63 });
+        const handle = new THREE.Mesh(handleGeo, handleMat);
+        group.add(handle);
+
+        const pickHeadGeo = new THREE.BoxGeometry(0.8, 0.18, 0.2);
+        const pickHeadMat = new THREE.MeshLambertMaterial({ color: 0xB0BEC5 });
+        const pickHead = new THREE.Mesh(pickHeadGeo, pickHeadMat);
+        pickHead.position.y = 0.6;
+        group.add(pickHead);
+
+        return group;
+    }
+
+    /* =========================================================================
+       7. PLAYER MOVEMENT & CONTROLS
+       ========================================================================= */
+    function setupControls() {
+        window.addEventListener('keydown', (e) => {
+            const key = e.key.toLowerCase();
+            if (key === 'w' || key === 'arrowup') keys.w = true;
+            if (key === 'a' || key === 'arrowleft') keys.a = true;
+            if (key === 's' || key === 'arrowdown') keys.s = true;
+            if (key === 'd' || key === 'arrowright') keys.d = true;
+            if (key === 'k' || key === ' ' || key === 'enter') {
+                keys.k = true;
+                triggerInteraction();
+            }
+            if (key === 'e') {
+                openShopModal();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            const key = e.key.toLowerCase();
+            if (key === 'w' || key === 'arrowup') keys.w = false;
+            if (key === 'a' || key === 'arrowleft') keys.a = false;
+            if (key === 's' || key === 'arrowdown') keys.s = false;
+            if (key === 'd' || key === 'arrowright') keys.d = false;
+            if (key === 'k' || key === ' ' || key === 'enter') keys.k = false;
+        });
+
+        // Touch Joystick (Mobile)
+        const joystickZone = document.getElementById('joystick-zone');
+        const joystickThumb = document.getElementById('joystick-thumb');
+        let touchId = null;
+        let startX = 0, startY = 0;
+
+        joystickZone.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const touch = e.changedTouches[0];
+            touchId = touch.identifier;
+            const rect = joystickZone.getBoundingClientRect();
+            startX = rect.left + rect.width / 2;
+            startY = rect.top + rect.height / 2;
+            joystick.active = true;
+            handleJoystickMove(touch.clientX, touch.clientY);
+        }, { passive: false });
+
+        window.addEventListener('touchmove', (e) => {
+            if (!joystick.active) return;
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                if (e.changedTouches[i].identifier === touchId) {
+                    handleJoystickMove(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
+                    break;
+                }
+            }
+        }, { passive: false });
+
+        const endJoystick = (e) => {
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                if (e.changedTouches[i].identifier === touchId) {
+                    joystick.active = false;
+                    joystick.x = 0;
+                    joystick.y = 0;
+                    joystickThumb.style.transform = 'translate(0px, 0px)';
+                    touchId = null;
+                    break;
+                }
+            }
+        };
+
+        window.addEventListener('touchend', endJoystick);
+        window.addEventListener('touchcancel', endJoystick);
+
+        function handleJoystickMove(clientX, clientY) {
+            const dx = clientX - startX;
+            const dy = clientY - startY;
+            const maxRadius = 45;
+            const dist = Math.hypot(dx, dy);
+            const clampedDist = Math.min(dist, maxRadius);
+            const angle = Math.atan2(dy, dx);
+
+            const tx = Math.cos(angle) * clampedDist;
+            const ty = Math.sin(angle) * clampedDist;
+
+            joystickThumb.style.transform = `translate(${tx}px, ${ty}px)`;
+            joystick.x = tx / maxRadius;
+            joystick.y = ty / maxRadius;
+        }
+
+        // Action button K
+        const touchKBtn = document.getElementById('touch-action-k');
+        touchKBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            triggerInteraction();
+        }, { passive: false });
+        touchKBtn.addEventListener('click', () => {
+            triggerInteraction();
+        });
+
+        document.getElementById('interact-prompt').addEventListener('click', () => {
+            triggerInteraction();
+        });
+    }
+
+    function updatePlayerMovement(delta) {
+        if (!player) return;
+
+        let speed = 9.5;
+        if (gameState.speedTier >= 2) speed *= 1.4;
+
+        let moveX = 0;
+        let moveZ = 0;
+
+        if (keys.w) moveZ -= 1;
+        if (keys.s) moveZ += 1;
+        if (keys.a) moveX -= 1;
+        if (keys.d) moveX += 1;
+
+        if (moveX !== 0 || moveZ !== 0) {
+            const len = Math.hypot(moveX, moveZ);
+            moveX /= len;
+            moveZ /= len;
+        }
+
+        if (joystick.active) {
+            moveX = joystick.x;
+            moveZ = joystick.y;
+        }
+
+        const isMoving = Math.hypot(moveX, moveZ) > 0.1;
+
+        if (isMoving) {
+            player.position.x += moveX * speed * delta;
+            player.position.z += moveZ * speed * delta;
+
+            const stageConfig = STAGES_CONFIG[gameState.currentStage - 1];
+            const maxR = stageConfig ? stageConfig.islandRadius - 1.5 : 30;
+
+            const distFromCenter = Math.hypot(player.position.x, player.position.z);
+            if (distFromCenter > maxR) {
+                const angle = Math.atan2(player.position.z, player.position.x);
+                player.position.x = Math.cos(angle) * maxR;
+                player.position.z = Math.sin(angle) * maxR;
+            }
+
+            const targetRotation = Math.atan2(moveX, moveZ);
+            player.rotation.y = THREE.MathUtils.lerp(player.rotation.y, targetRotation, 0.2);
+
+            const bounce = Math.sin(clock.getElapsedTime() * 12) * 0.15;
+            player.position.y = Math.max(0, bounce);
+            if (playerToolMesh) {
+                playerToolMesh.rotation.x = Math.sin(clock.getElapsedTime() * 12) * 0.4;
+            }
+        } else {
+            player.position.y = THREE.MathUtils.lerp(player.position.y, 0, 0.1);
+        }
+
+        // Camera Smooth Follow
+        const targetCamX = player.position.x;
+        const targetCamZ = player.position.z + 24;
+        camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetCamX, 0.08);
+        camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetCamZ, 0.08);
+        camera.position.y = 22;
+        camera.lookAt(player.position.x, 1.5, player.position.z);
+
+        checkInteractiveProximity();
+    }
+
+    /* =========================================================================
+       8. PROXIMITY DETECTION & INTERACTION
+       ========================================================================= */
+    function checkInteractiveProximity() {
+        if (!player) return;
+
+        let closest = null;
+        let minDist = Infinity;
+
+        interactiveObjects.forEach(obj => {
+            const d = player.position.distanceTo(obj.pos);
+            if (d < obj.radius && d < minDist) {
+                minDist = d;
+                closest = obj;
+            }
+        });
+
+        const prompt = document.getElementById('interact-prompt');
+        const promptText = document.getElementById('interact-prompt-text');
+
+        if (closest) {
+            currentNearbyObject = closest;
+            promptText.textContent = closest.promptText;
+            if (closest.type === 'boss') {
+                prompt.classList.add('boss-prompt');
+            } else {
+                prompt.classList.remove('boss-prompt');
+            }
+            prompt.style.display = 'flex';
+        } else {
+            currentNearbyObject = null;
+            prompt.style.display = 'none';
+        }
+    }
+
+    function triggerInteraction() {
+        if (!currentNearbyObject) return;
+
+        sfx.init();
+
+        if (currentNearbyObject.type === 'shop') {
+            openShopModal();
+        } else {
+            openQuizModal(currentNearbyObject);
+        }
+    }
+
+    /* =========================================================================
+       9. QUIZ SYSTEM WITH 10-STAGE VOCABULARY TIERS & BOSS BATTLE
+       ========================================================================= */
+    let currentQuizData = null;
+
+    function openQuizModal(targetObj) {
+        const modal = document.getElementById('quiz-modal');
+        const modalWin = document.getElementById('quiz-modal-window');
+        const titleEl = document.getElementById('quiz-modal-title');
+        const catBadge = document.getElementById('quiz-category-badge');
+        const promptBox = document.getElementById('quiz-prompt-box');
+        const wordEl = document.getElementById('quiz-display-word');
+        const phonicsEl = document.getElementById('quiz-display-phonics');
+        const questionText = document.getElementById('quiz-question-text');
+        const optionsGrid = document.getElementById('quiz-options-grid');
+        const rewardPreview = document.getElementById('quiz-reward-preview');
+
+        // Select word from current stage vocabulary pool!
+        const stagePool = STAGE_VOCABULARY[gameState.currentStage] || STAGE_VOCABULARY[1];
+        const wordItem = stagePool[Math.floor(Math.random() * stagePool.length)];
+
+        // Generate 3 wrong options from all vocabulary pool
+        const allWords = getAllVocabularyList();
+        const otherOptions = allWords
+            .filter(v => v.id !== wordItem.id && v.zh !== wordItem.zh)
+            .sort(() => 0.5 - Math.random())
+            .slice(0, 3)
+            .map(v => v.zh);
+
+        const allOptions = [...otherOptions, wordItem.zh].sort(() => 0.5 - Math.random());
+
+        let rewardGold = 35 + (gameState.currentStage * 10);
+        const isBoss = (targetObj.type === 'boss');
+
+        if (isBoss) {
+            modalWin.classList.add('boss-theme');
+            promptBox.classList.add('boss-box');
+            wordEl.classList.add('boss-word');
+            catBadge.classList.add('boss-badge');
+            sfx.playBossRoar();
+
+            titleEl.textContent = `⚔️ 大魔王決戰：${targetObj.name}`;
+            catBadge.textContent = `👑 第 ${gameState.currentStage} 關大魔王試煉 (進階挑戰)`;
+            rewardGold = (80 + gameState.currentStage * 25) * gameState.swordTier;
+            rewardPreview.innerHTML = `🔥 <b>討伐大魔王成功獎勵：</b> 💰 +${rewardGold} 金幣、💎 +1~2 稀有寶石、關卡進度 +1 題！`;
+        } else {
+            modalWin.classList.remove('boss-theme');
+            promptBox.classList.remove('boss-box');
+            wordEl.classList.remove('boss-word');
+            catBadge.classList.remove('boss-badge');
+
+            if (targetObj.type === 'mine') {
+                titleEl.textContent = `⛏️ 採礦大挑戰：${targetObj.name}`;
+                rewardGold = (35 + gameState.currentStage * 5) * gameState.pickaxeTier;
+                rewardPreview.innerHTML = `🎁 答對獎勵：<b>💰 +${rewardGold} 金幣</b>、💎 寶石機率、關卡進度 +1 題！`;
+            } else if (targetObj.type === 'fish') {
+                titleEl.textContent = `🎣 釣魚大收穫：${targetObj.name}`;
+                rewardGold = (45 + gameState.currentStage * 5) * gameState.fishingRodTier;
+                rewardPreview.innerHTML = `🎁 答對獎勵：<b>💰 +${rewardGold} 金幣</b>、🐟 鮮美大魚、關卡進度 +1 題！`;
+            }
+            catBadge.textContent = `🏷️ 第 ${gameState.currentStage} 關單字 • ${STAGES_CONFIG[gameState.currentStage-1].name}`;
+        }
+
+        wordEl.textContent = wordItem.word.toUpperCase();
+        phonicsEl.textContent = `自然發音: ${wordItem.phonics}`;
+        questionText.textContent = `請選出「 ${wordItem.word.toUpperCase()} 」正確的中文意思：`;
+
+        optionsGrid.innerHTML = '';
+        allOptions.forEach(optZh => {
+            const btn = document.createElement('button');
+            btn.className = 'option-card';
+            btn.textContent = optZh;
+            btn.onclick = () => handleAnswerChoice(btn, optZh === wordItem.zh, wordItem, rewardGold, targetObj);
+            optionsGrid.appendChild(btn);
+        });
+
+        currentQuizData = { wordItem, targetObj, rewardGold, isBoss };
+        modal.style.display = 'flex';
+
+        if (gameState.settings.autoVoice) {
+            speakEnglishWord(wordItem.word);
+        }
+    }
+
+    function handleAnswerChoice(btnElement, isCorrect, wordItem, rewardGold, targetObj) {
+        const allBtns = document.querySelectorAll('.option-card');
+        allBtns.forEach(b => b.style.pointerEvents = 'none');
+
+        if (isCorrect) {
+            btnElement.classList.add('correct');
+            sfx.playCorrect();
+
+            if (targetObj.type === 'mine') sfx.playMining();
+            else if (targetObj.type === 'fish') sfx.playFishing();
+            else if (targetObj.type === 'boss') sfx.playAttack();
+
+            // Reward Gold & Unlock Word
+            gameState.gold += rewardGold;
+            gameState.unlockedWords.add(wordItem.id);
+
+            // Gem Chance
+            let gotGem = false;
+            if (targetObj.type === 'boss' || Math.random() < 0.35 || gameState.pickaxeTier >= 4) {
+                gameState.gems += (targetObj.type === 'boss' ? 2 : 1);
+                gotGem = true;
+            }
+
+            // Advance Stage Correct Count (Target: 15 questions per stage)
+            gameState.stageCorrectCount += 1;
+
+            spawn3DFloatingText(`+${rewardGold} 💰`, targetObj.pos);
+            if (gotGem) spawn3DFloatingText(`+💎`, targetObj.pos.clone().add(new THREE.Vector3(0, 1.8, 0)));
+
+            updateHUD();
+            saveGame();
+
+            setTimeout(() => {
+                closeQuizModal();
+                if (targetObj.type === 'boss') {
+                    showToast(`🔥 完美擊破【${targetObj.name}】！獲得 ${rewardGold} 金幣！`, true);
+                } else {
+                    showToast(`🌟 答對【${wordItem.word}】！獲得 ${rewardGold} 金幣！(進度 ${gameState.stageCorrectCount}/15)`);
+                }
+
+                // Check 15-Question Stage Clear Requirement
+                if (gameState.stageCorrectCount >= 15) {
+                    setTimeout(() => {
+                        triggerStageClear();
+                    }, 800);
+                }
+            }, 650);
+
+        } else {
+            btnElement.classList.add('wrong');
+            sfx.playWrong();
+
+            allBtns.forEach(b => {
+                if (b.textContent === wordItem.zh) b.classList.add('correct');
+            });
+
+            setTimeout(() => {
+                allBtns.forEach(b => {
+                    b.style.pointerEvents = 'auto';
+                    b.classList.remove('wrong');
+                });
+            }, 900);
+        }
+    }
+
+    function closeQuizModal() {
+        document.getElementById('quiz-modal').style.display = 'none';
+    }
+
+    /* =========================================================================
+       10. STAGE ADVANCEMENT & ULTIMATE VICTORY (10 關挑戰)
+       ========================================================================= */
+    function triggerStageClear() {
+        sfx.playStageClear();
+
+        if (gameState.currentStage >= 10) {
+            // 10th Stage Finished -> Ultimate Game Victory!
+            document.getElementById('final-gold-text').textContent = gameState.gold;
+            document.getElementById('final-gems-text').textContent = gameState.gems;
+            document.getElementById('ultimate-victory-modal').style.display = 'flex';
+        } else {
+            // Advance to Next Stage
+            const clearModal = document.getElementById('stage-clear-modal');
+            const icon = document.getElementById('clear-modal-icon');
+            const title = document.getElementById('clear-modal-title');
+            const desc = document.getElementById('clear-modal-desc');
+
+            const currConfig = STAGES_CONFIG[gameState.currentStage - 1];
+            const nextConfig = STAGES_CONFIG[gameState.currentStage];
+
+            title.textContent = `🎉 成功征服 第 ${gameState.currentStage} 關【${currConfig.name}】！`;
+            desc.innerHTML = `
+                恭喜答對 15 道單字挑戰並擊敗大魔王！<br>
+                獲得關卡大獎金 <b>💰 +${300 + gameState.currentStage * 50}</b>、<b>💎 +3 稀有寶石</b>！<br><br>
+                🚩 <b>即將開啟：第 ${gameState.currentStage + 1} 關【${nextConfig.name}】</b><br>
+                • 地圖幅度擴大：<b>半徑 ${nextConfig.islandRadius}m</b><br>
+                • 登場大魔王：<b>${nextConfig.bossName}</b><br>
+                • 學習主題：<b>${nextConfig.desc}</b>
+            `;
+
+            // Bonus Rewards
+            gameState.gold += (300 + gameState.currentStage * 50);
+            gameState.gems += 3;
+
+            clearModal.style.display = 'flex';
+        }
+    }
+
+    function proceedToNextStage() {
+        document.getElementById('stage-clear-modal').style.display = 'none';
+
+        gameState.currentStage += 1;
+        gameState.stageCorrectCount = 0;
+
+        buildStageWorld(gameState.currentStage);
+        updateHUD();
+        saveGame();
+
+        const newConfig = STAGES_CONFIG[gameState.currentStage - 1];
+        showToast(`🚀 已進入 第 ${gameState.currentStage} 關：${newConfig.name}！`);
+    }
+
+    /* =========================================================================
+       11. SHOP & UPGRADES MODAL
+       ========================================================================= */
+    function openShopModal() {
+        const modal = document.getElementById('shop-modal');
+        const list = document.getElementById('shop-items-list');
+        list.innerHTML = '';
+
+        SHOP_CATALOG.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'shop-item-card';
+
+            let isOwned = false;
+            if (item.type === 'pickaxe' && gameState.pickaxeTier >= item.tier) isOwned = true;
+            if (item.type === 'fishingRod' && gameState.fishingRodTier >= item.tier) isOwned = true;
+            if (item.type === 'sword' && gameState.swordTier >= item.tier) isOwned = true;
+            if (item.type === 'speed' && gameState.speedTier >= item.tier) isOwned = true;
+
+            card.innerHTML = `
+                <div class="shop-item-icon">${item.icon}</div>
+                <div class="shop-item-info">
+                    <div class="shop-item-name">${item.name}</div>
+                    <div class="shop-item-desc">${item.desc}</div>
+                </div>
+                <button class="shop-buy-btn ${isOwned ? 'equipped' : ''}" id="buy-btn-${item.id}">
+                    ${isOwned ? '✔️ 已擁有' : `💰 ${item.cost} 購買`}
+                </button>
+            `;
+
+            const buyBtn = card.querySelector(`#buy-btn-${item.id}`);
+            if (!isOwned) {
+                buyBtn.onclick = () => buyShopItem(item);
+            }
+
+            list.appendChild(card);
+        });
+
+        modal.style.display = 'flex';
+    }
+
+    function buyShopItem(item) {
+        if (gameState.gold < item.cost) {
+            sfx.playWrong();
+            showToast("❌ 金幣不足！多去地圖上採礦、捕魚與挑戰魔王賺取金幣吧！");
+            return;
+        }
+
+        gameState.gold -= item.cost;
+        if (item.type === 'pickaxe') gameState.pickaxeTier = item.tier;
+        if (item.type === 'fishingRod') gameState.fishingRodTier = item.tier;
+        if (item.type === 'sword') gameState.swordTier = item.tier;
+        if (item.type === 'speed') gameState.speedTier = item.tier;
+
+        sfx.playBuy();
+        showToast(`🎉 成功升級：${item.name}！裝備已自動裝配！`);
+        updateHUD();
+        saveGame();
+        openShopModal();
+    }
+
+    /* =========================================================================
+       12. VOCABULARY BOOK / DEX (按關卡難度分類)
+       ========================================================================= */
+    let currentFilterStage = 'all';
+
+    function openBookModal() {
+        const modal = document.getElementById('book-modal');
+        renderBookWords();
+        modal.style.display = 'flex';
+    }
+
+    function renderBookWords() {
+        const grid = document.getElementById('book-words-grid');
+        grid.innerHTML = '';
+
+        let words = [];
+        if (currentFilterStage === 'all') {
+            words = getAllVocabularyList();
+        } else {
+            const stg = parseInt(currentFilterStage);
+            words = STAGE_VOCABULARY[stg] || [];
+        }
+
+        words.forEach(item => {
+            const isUnlocked = gameState.unlockedWords.has(item.id);
+            const card = document.createElement('div');
+            card.className = `word-card ${isUnlocked ? '' : 'locked'}`;
+
+            card.innerHTML = `
+                <div class="word-card-icon">${isUnlocked ? item.icon : '🔒'}</div>
+                <div class="word-card-eng">${isUnlocked ? item.word.toUpperCase() : '???'}</div>
+                <div class="word-card-zh">${isUnlocked ? item.zh : '未解鎖'}</div>
+            `;
+
+            if (isUnlocked) {
+                card.onclick = () => {
+                    speakEnglishWord(item.word);
+                    showToast(`🔊 朗讀：${item.word.toUpperCase()} [${item.phonics}]`);
+                };
+            }
+
+            grid.appendChild(card);
+        });
+    }
+
+    /* =========================================================================
+       13. SETTINGS MODAL & TOGGLES
+       ========================================================================= */
+    function openSettingsModal() {
+        document.getElementById('settings-modal').style.display = 'flex';
+    }
+
+    function setupSettingsListeners() {
+        const touchCtrlToggle = document.getElementById('setting-touch-ctrl');
+        const swapHandToggle = document.getElementById('setting-swap-hand');
+        const autoVoiceToggle = document.getElementById('setting-auto-voice');
+        const sfxToggle = document.getElementById('setting-sfx');
+
+        touchCtrlToggle.checked = gameState.settings.touchControl;
+        swapHandToggle.checked = gameState.settings.swapHand;
+        autoVoiceToggle.checked = gameState.settings.autoVoice;
+        sfxToggle.checked = gameState.settings.sfx;
+
+        touchCtrlToggle.onchange = (e) => {
+            gameState.settings.touchControl = e.target.checked;
+            document.getElementById('touch-controls-container').style.display = e.target.checked ? 'flex' : 'none';
+            saveGame();
+        };
+
+        swapHandToggle.onchange = (e) => {
+            gameState.settings.swapHand = e.target.checked;
+            const container = document.getElementById('touch-controls-container');
+            if (e.target.checked) container.classList.add('swap-hand');
+            else container.classList.remove('swap-hand');
+            saveGame();
+        };
+
+        autoVoiceToggle.onchange = (e) => {
+            gameState.settings.autoVoice = e.target.checked;
+            saveGame();
+        };
+
+        sfxToggle.onchange = (e) => {
+            gameState.settings.sfx = e.target.checked;
+            sfx.enabled = e.target.checked;
+            saveGame();
+        };
+    }
+
+    /* =========================================================================
+       14. HUD & UI BINDINGS
+       ========================================================================= */
+    function updateHUD() {
+        const stageConfig = STAGES_CONFIG[gameState.currentStage - 1] || STAGES_CONFIG[0];
+        document.getElementById('hud-stage-name').textContent = `第 ${gameState.currentStage} 關：${stageConfig.name}`;
+        document.getElementById('hud-gold').textContent = gameState.gold;
+        document.getElementById('hud-gems').textContent = gameState.gems;
+        document.getElementById('hud-vocab-count').textContent = `${gameState.unlockedWords.size}/150`;
+
+        // Update Progress Bar
+        const progressPct = Math.min(100, Math.round((gameState.stageCorrectCount / 15) * 100));
+        document.getElementById('stage-progress-bar').style.width = `${progressPct}%`;
+        document.getElementById('stage-badge-text').textContent = `⭐ 第 ${gameState.currentStage} / 10 關 挑戰進度`;
+        document.getElementById('stage-fraction-text').textContent = `(${gameState.stageCorrectCount} / 15 題)`;
+
+        document.getElementById('quest-stage-title').textContent = `🎯 第 ${gameState.currentStage} 關通關目標`;
+        document.getElementById('quest-desc').innerHTML = `探索本關卡，挑戰<b>【${stageConfig.bossName}】</b>與採礦，答對 <b>15 題</b> 即可通關！`;
+    }
+
+    function setupUIEventListeners() {
+        document.getElementById('btn-open-shop').onclick = openShopModal;
+        document.getElementById('btn-open-book').onclick = openBookModal;
+        document.getElementById('btn-open-settings').onclick = openSettingsModal;
+
+        document.getElementById('quiz-close-btn').onclick = closeQuizModal;
+        document.getElementById('shop-close-btn').onclick = () => document.getElementById('shop-modal').style.display = 'none';
+        document.getElementById('book-close-btn').onclick = () => document.getElementById('book-modal').style.display = 'none';
+        document.getElementById('settings-close-btn').onclick = () => document.getElementById('settings-modal').style.display = 'none';
+
+        document.getElementById('btn-next-stage').onclick = proceedToNextStage;
+        document.getElementById('btn-restart-game').onclick = () => {
+            document.getElementById('ultimate-victory-modal').style.display = 'none';
+            gameState.currentStage = 1;
+            gameState.stageCorrectCount = 0;
+            buildStageWorld(1);
+            updateHUD();
+            saveGame();
+        };
+
+        document.getElementById('quiz-voice-btn').onclick = () => {
+            if (currentQuizData && currentQuizData.wordItem) {
+                speakEnglishWord(currentQuizData.wordItem.word);
+            }
+        };
+
+        document.querySelectorAll('#book-category-filters .filter-chip').forEach(chip => {
+            chip.onclick = (e) => {
+                document.querySelectorAll('#book-category-filters .filter-chip').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                currentFilterStage = chip.getAttribute('data-stage');
+                renderBookWords();
+            };
+        });
+
+        document.querySelectorAll('.modal-backdrop').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal && modal.id !== 'stage-clear-modal' && modal.id !== 'ultimate-victory-modal') {
+                    modal.style.display = 'none';
+                }
+            });
+        });
+    }
+
+    function spawn3DFloatingText(text, worldPos) {
+        const div = document.createElement('div');
+        div.className = 'floating-text';
+        div.textContent = text;
+        document.body.appendChild(div);
+
+        const vector = worldPos.clone();
+        vector.y += 2.8;
+        vector.project(camera);
+
+        const x = (vector.x * 0.5 + 0.5) * window.innerWidth;
+        const y = (-(vector.y * 0.5) + 0.5) * window.innerHeight;
+
+        div.style.left = `${x}px`;
+        div.style.top = `${y}px`;
+
+        setTimeout(() => {
+            if (div.parentNode) div.parentNode.removeChild(div);
+        }, 1200);
+    }
+
+    function showToast(message, isBoss = false) {
+        const toast = document.getElementById('toast-msg');
+        toast.textContent = message;
+        if (isBoss) toast.classList.add('boss-toast');
+        else toast.classList.remove('boss-toast');
+
+        toast.classList.add('show');
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 2500);
+    }
+
+    /* =========================================================================
+       15. MAIN ANIMATION LOOP
+       ========================================================================= */
+    function animate() {
+        requestAnimationFrame(animate);
+
+        const delta = clock.getDelta();
+        const time = clock.getElapsedTime();
+
+        updatePlayerMovement(delta);
+
+        // Animate Boss & Nodes
+        interactiveObjects.forEach((obj, idx) => {
+            if (obj.mesh) {
+                if (obj.type === 'mine') {
+                    obj.mesh.children.forEach((child, cIdx) => {
+                        if (cIdx > 0 && cIdx < 5) {
+                            child.rotation.y += 0.01;
+                        }
+                    });
+                } else if (obj.type === 'fish') {
+                    obj.mesh.position.y = Math.sin(time * 3 + idx) * 0.2;
+                } else if (obj.type === 'boss') {
+                    // Terrifying Boss Pulsing & Aura Rotation
+                    const scaleY = 1.0 + Math.sin(time * 3.5) * 0.12;
+                    const scaleXZ = 1.0 - Math.sin(time * 3.5) * 0.06;
+                    obj.mesh.children[1].scale.set(1.2 * scaleXZ, 0.9 * scaleY, 1.2 * scaleXZ);
+                    if (obj.mesh.children[8]) {
+                        obj.mesh.children[8].rotation.z += 0.02; // Rotating Aura
+                    }
+                }
+            }
+        });
+
+        renderer.render(scene, camera);
+    }
+
+    /* =========================================================================
+       16. INITIALIZATION
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+        loadSavedGame();
+        init3DWorld();
+        setupControls();
+        setupUIEventListeners();
+        setupSettingsListeners();
+        updateHUD();
+        animate();
+    });
+    </script>
+</body>
+</html>
